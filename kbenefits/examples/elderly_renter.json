@@ -1,0 +1,10 @@
+{
+  "region": "seoul",
+  "tenure": "monthly_rent",
+  "deposit": 5000000,
+  "monthly_rent": 350000,
+  "assets": {"housing": 5000000, "financial": 3000000},
+  "members": [
+    {"birth": "1950-03-01", "relation": "self", "public_pension": 300000}
+  ]
+}

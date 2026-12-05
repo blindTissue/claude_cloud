@@ -1,0 +1,13 @@
+{
+  "region": "other",
+  "tenure": "monthly_rent",
+  "deposit": 10000000,
+  "monthly_rent": 400000,
+  "single_parent": true,
+  "heating_fuel": "kerosene_lpg",
+  "members": [
+    {"birth": "1989-07-01", "relation": "self", "earned_income": 1600000},
+    {"birth": "2015-04-01", "relation": "child"},
+    {"birth": "2019-09-01", "relation": "child"}
+  ]
+}

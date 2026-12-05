@@ -1,0 +1,13 @@
+{
+  "region": "gyeonggi",
+  "tenure": "monthly_rent",
+  "deposit": 30000000,
+  "monthly_rent": 600000,
+  "assets": {"housing": 30000000, "financial": 5000000, "car": 8000000, "car_low_value": true},
+  "members": [
+    {"birth": "1990-01-01", "relation": "self", "earned_income": 2500000},
+    {"birth": "1991-01-01", "relation": "spouse"},
+    {"birth": "2020-01-01", "relation": "child", "birth_order": 1},
+    {"birth": "2025-06-01", "relation": "child", "birth_order": 2}
+  ]
+}
