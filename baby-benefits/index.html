@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko" data-l="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>출산 지원금 계산기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday and warm, for new and expecting parents; clear money facts, no fuss
+   IDEA the baby handbook (아기수첩) growth chart: month by month from birth, but measuring support instead of height
+   PICTURE a 24-month column chart that stacks each benefit per month, with the one-off voucher as a tag on month 0
+   COLOUR white, ink, apricot #e9783f (parent benefit), deep teal #12756f (child allowance), plum #7b3f98 (voucher)
+   TYPE Jua (rounded handbook lettering) for headings and figures + Noto Sans KR
+   LAYOUT laptop: title, then inputs left and chart+totals right; phone: title, totals, chart, inputs */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121214);--paper:light-dark(#fbf6f1,#1d1b1f);--ink:light-dark(#1d1a1f,#efeaf0);--mute:light-dark(#62596a,#aaa1b1);--rule:light-dark(#e6ddd5,#35303a);--pb:light-dark(#e9783f,#ff9a66);--ca:light-dark(#12756f,#4cc3b8);--fv:light-dark(#7b3f98,#c08ae0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+html[data-l=ko] [lang=en],html[data-l=en] [lang=ko]{display:none}
+a{color:var(--ca)}
+h1,h2,h3{font-family:Jua,"Noto Sans KR",sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}
+h2{font-size:clamp(25px,3vw,33px);margin-bottom:12px}
+h3{font-size:21px;margin-bottom:6px}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--paper);border-bottom:1px solid var(--rule);padding-bottom:28px}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+header p{margin:10px 0 0;max-width:62ch;color:var(--mute)}
+.lang{display:flex;border:1px solid var(--rule);border-radius:999px;overflow:hidden;background:var(--bg)}
+.lang button{background:none;border:0;color:var(--ink);font:inherit;padding:10px 18px;min-height:44px;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:700}
+.tool{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(20px,3vw,48px);align-items:start}
+label.f{display:block;font-size:14px;color:var(--mute);margin-bottom:14px}
+label.f>span:first-child{display:block;margin-bottom:4px}
+input[type=date],select{width:100%;font:16px "Noto Sans KR",sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}
+.chk{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;min-height:44px;cursor:pointer;font-size:15px}
+.chk input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--ca)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--fv);outline-offset:2px}
+.sample{font-size:13px;color:var(--mute);margin:0 0 14px}
+.tots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;border-top:2px solid var(--ink);margin-bottom:18px}
+.tots div{padding:10px 10px 10px 0;border-bottom:1px solid var(--rule)}
+.tots small{display:block;color:var(--mute);font-size:13px}
+.tots strong{font:400 clamp(24px,2.6vw,32px)/1.1 Jua,sans-serif;white-space:nowrap}
+.tots div:first-child strong{color:var(--pb)}
+.chart{display:grid;grid-template-columns:repeat(25,minmax(0,1fr));gap:3px;align-items:end;height:260px;border-bottom:2px solid var(--ink);position:relative;padding-top:34px}
+.col{display:flex;flex-direction:column-reverse;height:100%;position:relative}
+.col i{display:block;border-radius:3px 3px 0 0;transition:height .35s}
+@media(prefers-reduced-motion:reduce){.col i{transition:none}}
+.col .p{background:var(--pb)}.col .c{background:var(--ca)}
+.tag{position:absolute;left:0;top:0;transform:translateY(-100%);background:var(--fv);color:#fff;font:400 14px/1.2 Jua,sans-serif;padding:4px 8px;border-radius:4px;white-space:nowrap;z-index:2}
+.gl{position:absolute;left:0;right:0;border-top:1px dashed var(--rule);font-size:12px;color:var(--mute)}
+.gl b{position:absolute;right:0;top:-18px;font-weight:500;background:var(--bg);padding-left:4px}
+.xl{display:grid;grid-template-columns:repeat(25,minmax(0,1fr));gap:3px;font-size:12px;color:var(--mute);margin-top:4px}
+.xl span{white-space:nowrap;overflow:visible}
+.key{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:14px;margin-top:12px}
+.key span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--k)}
+.notes{margin:12px 0 0;padding-left:18px;font-size:14px}
+.notes li{margin-bottom:4px}
+.alt{background:var(--paper);border-block:1px solid var(--rule)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,32px)}
+.cards section{border-top:6px solid var(--k);padding-top:12px}
+.cards p{margin:0 0 6px;font-size:15px}
+.fig{font:400 28px/1.1 Jua,sans-serif}
+.plan{border:2px dashed var(--fv);border-radius:10px;padding:clamp(16px,2vw,24px);display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px)}
+.plan table{width:100%;border-collapse:collapse;font-size:15px}
+.plan td{padding:7px 0;border-bottom:1px solid var(--rule)}
+.plan td.n{text-align:right;white-space:nowrap;font-weight:700;padding-left:10px}
+.todo{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,16em),1fr));gap:16px 28px}
+.todo li{counter-increment:s;border-top:4px solid var(--ink);padding-top:10px;font-size:15px}
+.todo li::before{content:counter(s);font:400 30px/1 Jua,sans-serif;color:var(--pb);display:block}
+footer{font-size:13px;color:var(--mute)}
+footer ul{padding-left:18px}
+.btn{font:inherit;font-size:14px;min-height:44px;padding:8px 16px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+@media(max-width:860px){.tool,.plan{grid-template-columns:minmax(0,1fr)}.res{order:-1}.cards{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.tots{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.tots div:first-child{grid-column:1/-1}.chart{gap:1px;height:200px}.xl{gap:1px}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div>
+    <h1><span lang="ko">우리 아기, 나라에서 얼마나 받을까?</span><span lang="en">How much support will your baby get?</span></h1>
+    <p><span lang="ko">출생일(예정일)과 몇째인지 넣으면 부모급여, 아동수당, 첫만남이용권을 달마다 계산합니다. 모두 소득과 관계없이 받는 지원입니다.</span><span lang="en">Enter the birth or due date and birth order to see the parent benefit, child allowance and first-meeting voucher month by month. None of them depend on income.</span></p>
+  </div>
+  <div class="lang" role="group" aria-label="Language"><button id="lk" aria-pressed="true">한국어</button><button id="le" aria-pressed="false">English</button></div>
+</div></header>
+
+<main class="band"><div class="wrap tool">
+  <form id="f" autocomplete="off">
+    <p class="sample"><span lang="ko">예시: 2026년 3월에 태어난 둘째. 직접 바꿔 보세요.</span><span lang="en">Example: a second child born in March 2026. Change it to your own.</span></p>
+    <label class="f"><span><span lang="ko">출생일 또는 출산 예정일</span><span lang="en">Birth date or due date</span></span><input type="date" id="dob" min="2020-01-01" max="2028-12-31"></label>
+    <label class="f"><span><span lang="ko">몇째 아이인가요?</span><span lang="en">Birth order</span></span><select id="ord"><option value="1">첫째 / First</option><option value="2">둘째 / Second</option><option value="3">셋째 이상 / Third or later</option></select></label>
+    <label class="f"><span><span lang="ko">쌍둥이 이상인가요?</span><span lang="en">Multiple birth?</span></span><select id="mult"><option value="1">한 명 / Single</option><option value="2">쌍둥이 / Twins</option><option value="3">세쌍둥이 / Triplets</option></select></label>
+    <label class="f"><span><span lang="ko">사는 곳</span><span lang="en">Where you live</span></span><select id="reg"><option value="metro">수도권 / Capital area</option><option value="non">비수도권 / Outside the capital area</option><option value="dec">인구감소지역 / Population-decline area</option></select></label>
+    <label class="chk"><input type="checkbox" id="dc"><span><span lang="ko">어린이집을 이용할 예정이다</span><span lang="en">The child will attend daycare (어린이집)</span></span></label>
+    <button type="button" class="btn" id="reset"><span lang="ko">예시로 되돌리기</span><span lang="en">Reset to example</span></button>
+  </form>
+
+  <section class="res" aria-live="polite">
+    <div class="tots" id="tots"></div>
+    <div class="chart" id="chart"></div>
+    <div class="xl" id="xl"></div>
+    <div class="key"><span style="--k:var(--pb)" lang="ko">부모급여</span><span style="--k:var(--pb)" lang="en">Parent benefit</span><span style="--k:var(--ca)" lang="ko">아동수당</span><span style="--k:var(--ca)" lang="en">Child allowance</span><span style="--k:var(--fv)" lang="ko">첫만남이용권 (출생 시 1회)</span><span style="--k:var(--fv)" lang="en">First-meeting voucher (once, at birth)</span></div>
+    <ul class="notes" id="notes"></ul>
+  </section>
+</div></main>
+
+<section class="band alt"><div class="wrap">
+  <h2><span lang="ko">세 가지 지원, 한눈에</span><span lang="en">The three supports at a glance</span></h2>
+  <div class="cards">
+    <section style="--k:var(--pb)"><h3><span lang="ko">부모급여</span><span lang="en">Parent benefit (부모급여)</span></h3><p class="fig"><span lang="ko">0세 월 100만 원 · 1세 월 50만 원</span><span lang="en">₩1M/month at age 0 · ₩500k at age 1</span></p><p><span lang="ko">어린이집을 이용하면 보육료 바우처가 먼저 지원되고 차액만 현금으로 받습니다. 출생 후 60일 안에 신청해야 출생월부터 받습니다.</span><span lang="en">With daycare, the childcare voucher is paid first and you get the difference in cash. Apply within 60 days of birth to be paid from the month of birth.</span></p></section>
+    <section style="--k:var(--ca)"><h3><span lang="ko">아동수당</span><span lang="en">Child allowance (아동수당)</span></h3><p class="fig"><span lang="ko">만 9세 미만 월 10만 원</span><span lang="en">₩100k/month to age 9</span></p><p><span lang="ko">2026년 기준 0~107개월. 비수도권과 인구감소지역은 소액 추가 지급이 있습니다. 출생 후 60일 안에 신청하세요.</span><span lang="en">In 2026, months 0–107. Small top-ups outside the capital area and in population-decline areas. Apply within 60 days of birth.</span></p></section>
+    <section style="--k:var(--fv)"><h3><span lang="ko">첫만남이용권</span><span lang="en">First-meeting voucher (첫만남이용권)</span></h3><p class="fig"><span lang="ko">첫째 200만 원 · 둘째 이상 300만 원</span><span lang="en">₩2M first child · ₩3M each after</span></p><p><span lang="ko">국민행복카드 포인트로 받고 출생일로부터 2년 안에 써야 합니다. 쌍둥이는 아이마다 순서대로 계산합니다.</span><span lang="en">Paid as National Happiness Card points; use within 2 years of birth. Twins are counted one by one in birth order.</span></p></section>
+  </div>
+</div></section>
+
+<section class="band" id="y2027"><div class="wrap">
+  <h2><span lang="ko">2027년 1월 이후 태어나는 아기라면: 크게 바뀔 예정</span><span lang="en">Born from January 2027? Big changes are planned</span></h2>
+  <div class="plan">
+    <div>
+      <p style="margin-top:0"><span lang="ko">2026년 12월 2일 국회를 통과한 2027년 예산에 따르면, 아동수당은 '아동기본수당'으로, 부모급여와 첫만남이용권은 '아이맞이지원금'으로 바뀝니다. <b>법 개정이 더 필요해 금액과 시기는 바뀔 수 있습니다.</b> 아래는 보도된 계획입니다.</span><span lang="en">Under the 2027 budget passed on 2 December 2026, the child allowance becomes a "basic child allowance" and the parent benefit and first-meeting voucher merge into a "baby welcome payment". <b>Further law changes are needed, so amounts and timing may change.</b> These are the reported plans.</span></p>
+      <p><span lang="ko">이 계산기는 2026년까지 태어난 아이에 대해서만 금액을 계산합니다.</span><span lang="en">This calculator only computes amounts for children born up to the end of 2026.</span></p>
+    </div>
+    <table><tbody>
+      <tr><td><span lang="ko">아동기본수당 (일반 지역)</span><span lang="en">Basic child allowance (most areas)</span></td><td class="n"><span lang="ko">월 20만 원</span><span lang="en">₩200k/month</span></td></tr>
+      <tr><td><span lang="ko">· 현금 10만 원 + 지역사랑상품권 10만 원</span><span lang="en">· ₩100k cash + ₩100k local gift vouchers</span></td><td class="n"></td></tr>
+      <tr><td><span lang="ko">아동기본수당 (인구감소지역 등)</span><span lang="en">Basic child allowance (priority areas)</span></td><td class="n"><span lang="ko">월 30만 원</span><span lang="en">₩300k/month</span></td></tr>
+      <tr><td><span lang="ko">0~1세 가정양육 시 추가</span><span lang="en">Extra for ages 0–1 cared for at home</span></td><td class="n"><span lang="ko">월 30만 원</span><span lang="en">₩300k/month</span></td></tr>
+      <tr><td><span lang="ko">아이맞이지원금 첫째 / 둘째 / 셋째 이상</span><span lang="en">Baby welcome payment: 1st / 2nd / 3rd+</span></td><td class="n"><span lang="ko">1,000 / 1,200 / 1,500만 원</span><span lang="en">₩10M / 12M / 15M</span></td></tr>
+      <tr><td><span lang="ko">우대지역 추가</span><span lang="en">Priority-area extra</span></td><td class="n"><span lang="ko">+500만 원</span><span lang="en">+₩5M</span></td></tr>
+    </tbody></table>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap">
+  <h2><span lang="ko">출생 후 할 일</span><span lang="en">What to do after the birth</span></h2>
+  <ol class="todo">
+    <li><span lang="ko">출생신고와 함께 '행복출산 원스톱 서비스'로 부모급여·아동수당·첫만남이용권을 한 번에 신청 (주민센터 또는 정부24 <a href="https://www.gov.kr">gov.kr</a>)</span><span lang="en">Register the birth and use the "Happy Birth One-Stop Service" to apply for all three at once (community centre or <a href="https://www.gov.kr">gov.kr</a>)</span></li>
+    <li><span lang="ko">출생 후 60일 안에 신청. 늦으면 신청한 달부터만 받습니다</span><span lang="en">Apply within 60 days of birth; apply later and payments start only from the month you apply</span></li>
+    <li><span lang="ko">국민행복카드 발급 (첫만남이용권 포인트를 받을 카드)</span><span lang="en">Get a National Happiness Card (to receive the voucher points)</span></li>
+    <li><span lang="ko">육아휴직·출산휴가 급여는 고용보험 고용24에서 따로 신청 (<a href="https://www.work24.go.kr">work24.go.kr</a>)</span><span lang="en">Parental and maternity leave pay are claimed separately via Work24 (<a href="https://www.work24.go.kr">work24.go.kr</a>)</span></li>
+  </ol>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p><b><span lang="ko">이 결과는 예상치입니다.</span><span lang="en">These are estimates.</span></b> <span lang="ko">2026년 12월 기준 공개 자료를 정리했습니다. 2027년 제도 개편이 이미 태어난 아이에게도 적용되는지는 아직 확정되지 않았습니다. 정확한 지급액은 복지로(<a href="https://www.bokjiro.go.kr">bokjiro.go.kr</a>)나 보건복지상담센터 129에서 확인하세요. 입력한 정보는 어디에도 전송되지 않습니다.</span><span lang="en">Compiled from public information as of December 2026. Whether the 2027 overhaul will also apply to children already born is not yet settled. Confirm amounts at <a href="https://www.bokjiro.go.kr">bokjiro.go.kr</a> or the welfare helpline 129. Nothing you enter leaves your browser.</span></p>
+  <ul>
+    <li><span lang="ko">부모급여 0세 월 100만 원·1세 월 50만 원(2024년 이후 유지), 아동수당 만 9세 미만 월 10만 원(2026), 첫만남이용권 첫째 200만·둘째 이상 300만 원: 보건복지부 제도 안내 정리</span><span lang="en">Parent benefit ₩1M (age 0) / ₩500k (age 1), unchanged since 2024; child allowance ₩100k/month under age 9 (2026); first-meeting voucher ₩2M first / ₩3M later children: Ministry of Health and Welfare programmes</span></li>
+    <li><span lang="ko">2027년 개편 계획: 2027년도 예산 국회 확정(2026.12.2), 베이비뉴스·이투데이·한국일보 보도</span><span lang="en">2027 plans: 2027 budget passed 2 Dec 2026, as reported by Baby News, eToday and Hankook Ilbo</span></li>
+  </ul>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const EX={dob:'2026-03-15',ord:'2',mult:'1',reg:'metro',dc:false};
+let L='ko',S;
+try{S=JSON.parse(localStorage.getItem('baby-v1'))}catch(e){}
+if(!S||typeof S!=='object')S={...EX};
+try{const l=localStorage.getItem('baby-lang');if(l==='en'||l==='ko')L=l}catch(e){}
+const t=(k,e)=>L==='ko'?k:e;
+const man=v=>L==='ko'?(v>=10000?(Math.floor(v/10000)+'억 '+(v%10000?(v%10000).toLocaleString('ko')+'만':'')).trim()+' 원':v.toLocaleString('ko')+'만 원'):'₩'+(v>=100?(v/100).toLocaleString('en',{maximumFractionDigits:2})+'M':(v*10).toLocaleString('en')+'k');
+function load(){['dob','ord','mult','reg'].forEach(k=>$(k).value=S[k]);$('dc').checked=!!S.dc}
+function calc(){
+ S={dob:$('dob').value||EX.dob,ord:$('ord').value,mult:$('mult').value,reg:$('reg').value,dc:$('dc').checked};
+ try{localStorage.setItem('baby-v1',JSON.stringify(S))}catch(e){}
+ const [y,m]=S.dob.split('-').map(Number);const n=+S.mult||1,o=+S.ord||1;
+ const late=y>=2027;
+ const N=[];
+ if(late){
+  $('tots').innerHTML='';const d=document.createElement('div');d.style.gridColumn='1/-1';const s=document.createElement('small');s.textContent=t('2027년 이후 출생','Born 2027 or later');const st=document.createElement('strong');st.textContent=t('개편 예정 · 아래 안내 참고','Overhaul planned · see below');d.append(s,st);$('tots').append(d);
+  $('chart').innerHTML='';$('xl').innerHTML='';
+  N.push(t('2027년 1월 이후 출생아는 새 제도(아동기본수당·아이맞이지원금)가 적용될 예정입니다. 아래 "2027년" 안내를 확인하세요.','Children born from January 2027 are expected to fall under the new system. See the 2027 section below.'));
+ }else{
+  // voucher per child in birth order
+  let fv=0;for(let i=0;i<n;i++)fv+=(o+i)>=2?300:200;
+  const months=[];
+  for(let i=0;i<=24;i++){const p=(i<12?100:i<24?50:0)*n,c=10*n;months.push([p,c])}
+  const pb=months.reduce((s,x)=>s+x[0],0),ca2=months.slice(0,24).reduce((s,x)=>s+x[1],0);
+  const ca9=108*10*n;
+  const first2=fv+pb+ca2;
+  $('tots').innerHTML='';
+  [[t('첫 2년 합계','First 2 years, total'),first2],[t('첫만남이용권','First-meeting voucher'),fv],[t('아동수당 9년간','Child allowance over 9 yrs'),ca9]].forEach(r=>{const d=document.createElement('div');const s=document.createElement('small');s.textContent=r[0];const st=document.createElement('strong');st.textContent=man(r[1]);d.append(s,st);$('tots').append(d)});
+  const max=110*n,ch=$('chart');ch.innerHTML='';
+  months.forEach((x,i)=>{const col=document.createElement('div');col.className='col';const c=document.createElement('i');c.className='c';c.style.height=(x[1]/max*100)+'%';const p=document.createElement('i');p.className='p';p.style.height=(x[0]/max*100)+'%';col.append(c,p);
+   if(i===0){const tg=document.createElement('span');tg.className='tag';tg.textContent='+'+man(fv);col.append(tg)}ch.append(col)});
+  const xl=$('xl');xl.innerHTML='';
+  for(let i=0;i<=24;i++){const s=document.createElement('span');if(i%6===0){const d=new Date(y,m-1+i,1);s.textContent=L==='ko'?`${String(d.getFullYear()).slice(2)}.${d.getMonth()+1}`:`${d.toLocaleString('en',{month:'short'})} ’${String(d.getFullYear()).slice(2)}`}xl.append(s)}
+  N.push(t(`매달: 0세 ${man(110*n)} · 1세 ${man(60*n)} · 2세부터 ${man(10*n)} (부모급여+아동수당)`,`Monthly: age 0 ${man(110*n)} · age 1 ${man(60*n)} · from age 2 ${man(10*n)} (parent benefit + child allowance)`));
+  if(S.dc)N.push(t('어린이집을 다니면 부모급여는 보육료를 뺀 차액만 현금으로 받습니다. 1세는 보육료가 부모급여보다 많아 현금이 거의 없을 수 있습니다.','With daycare, the parent benefit pays only the difference after the childcare fee. At age 1 the fee can exceed the benefit, leaving little or no cash.'));
+  if(S.reg!=='metro')N.push(t('비수도권·인구감소지역은 아동수당에 소액이 추가로 붙습니다 (위 금액에는 미포함).','Outside the capital area and in population-decline areas, a small child-allowance top-up applies (not included above).'));
+  if(n>1)N.push(t('쌍둥이 이상은 아이마다 계산했습니다. 첫만남이용권은 출생 순서대로 첫째 200만·둘째부터 300만 원입니다.','Multiples are counted per child; the voucher follows birth order (₩2M first, ₩3M from the second).'));
+  N.push(t('아동수당은 2027년부터 금액·연령이 바뀔 예정이며, 이미 태어난 아이에게 적용되는지는 아직 확정되지 않았습니다.','The child allowance is set to change from 2027; whether that applies to children already born is not yet settled.'));
+  const today=new Date(),birth=new Date(y,m-1,+S.dob.split('-')[2]);const dd=Math.floor((today-birth)/864e5);
+  if(dd>=0&&dd<=60)N.unshift(t(`출생 ${dd}일째입니다. 60일이 지나기 전에 꼭 신청하세요!`,`Day ${dd} since birth. Apply before day 60!`));
+  else if(dd<0)N.unshift(t('출산 예정이라면, 출생신고 때 행복출산 원스톱 서비스로 한 번에 신청하세요.','Expecting? Apply for everything at once with the One-Stop Service when you register the birth.'));
+ }
+ $('notes').innerHTML='';N.forEach(x=>{const li=document.createElement('li');li.textContent=x;$('notes').append(li)});
+}
+function labels(){document.documentElement.dataset.l=L;document.documentElement.lang=L;$('lk').setAttribute('aria-pressed',L==='ko');$('le').setAttribute('aria-pressed',L==='en');document.title=t('출산 지원금 계산기','Baby Benefits Calculator')}
+$('f').addEventListener('input',calc);$('f').addEventListener('change',calc);
+$('reset').addEventListener('click',()=>{S={...EX};load();calc()});
+const setL=l=>{L=l;try{localStorage.setItem('baby-lang',l)}catch(e){}labels();calc()};
+$('lk').addEventListener('click',()=>setL('ko'));$('le').addEventListener('click',()=>setL('en'));
+load();labels();calc();
+}
+</script>
+</body>
+</html>

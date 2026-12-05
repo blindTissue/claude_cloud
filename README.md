@@ -8,6 +8,7 @@ Free, bilingual (Korean/English), single-file public-interest tools for people i
 | 보이스피싱 판별기 · Phone Scam Check | [`phishing-check/`](phishing-check/index.html) | [open](https://claude.ai/artifact/JUcoMByze1bgTXdjNBd9eg) |
 | 내 월급 체불 계산기 · Unpaid Wage Check | [`wage-check/`](wage-check/index.html) | [open](https://claude.ai/artifact/TWCcVUYLWHL27SA75sMZno) |
 | 겨울 난방비 지원 찾기 · Winter Heating Help | [`energy-voucher/`](energy-voucher/index.html) | [open](https://claude.ai/artifact/TCcKAH21qVx22Dw5CyR9Ff) |
+| 출산 지원금 계산기 · Baby Benefits Calculator | [`baby-benefits/`](baby-benefits/index.html) | [open](https://claude.ai/artifact/ERn34XZVG45pU13QsMkMG6) |
 
 ## 전세 안전 진단 · Jeonse Safety Check — [`jeonse-check/`](jeonse-check/index.html)
 
@@ -55,3 +56,12 @@ Five tap-to-answer questions show whether a household, often an older parent or 
 - City-gas, district-heating and electricity discounts for benefit recipients and the near-poverty (차상위) group
 - How to apply (community centre or bokjiro.go.kr, proxy applications allowed), how the voucher is used, and where to check the balance
 - Cold-snap check-in advice for older people, hypothermia signs (119), emergency welfare (129), voucher helpline 1600-3190
+
+## 출산 지원금 계산기 · Baby Benefits Calculator — [`baby-benefits/`](baby-benefits/index.html)
+
+A month-by-month chart, styled like a baby handbook's growth chart, of the cash support a child gets regardless of income.
+
+- Parent benefit (₩1M a month at age 0, ₩500k at age 1), child allowance (₩100k a month under age 9 in 2026) and first-meeting voucher (₩2M first child, ₩3M each later child), counted per child for twins and triplets
+- Totals for the first 2 years and for the child allowance over 9 years; notes on the daycare offset and regional top-ups
+- A "day N since birth" reminder to apply within 60 days, and the One-Stop Service checklist
+- A clearly labelled section on the **2027 overhaul** passed in the 2 Dec 2026 budget: ₩200k/month basic child allowance and a lump-sum baby welcome payment of ₩10M/12M/15M. It still needs a law amendment, so amounts are shown as planned, not calculated
