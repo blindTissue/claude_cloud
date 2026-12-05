@@ -10,6 +10,7 @@ Free, bilingual (Korean/English), single-file public-interest tools for people i
 | 겨울 난방비 지원 찾기 · Winter Heating Help | [`energy-voucher/`](energy-voucher/index.html) | [open](https://claude.ai/artifact/TCcKAH21qVx22Dw5CyR9Ff) |
 | 출산 지원금 계산기 · Baby Benefits Calculator | [`baby-benefits/`](baby-benefits/index.html) | [open](https://claude.ai/artifact/ERn34XZVG45pU13QsMkMG6) |
 | 힘든 친구 곁에 있는 법 · Helping a Friend in Crisis | [`crisis-help/`](crisis-help/index.html) | [open](https://claude.ai/artifact/KabZzra7uaGiQWEme8QHti) |
+| 청년 주거지원 찾기 · Youth Housing Support | [`youth-housing/`](youth-housing/index.html) | [open](https://claude.ai/artifact/1Jr8QmPwtLGUbufHVzA6Ew) |
 
 ## 전세 안전 진단 · Jeonse Safety Check — [`jeonse-check/`](jeonse-check/index.html)
 
@@ -76,3 +77,13 @@ A calm, step-by-step guide for someone worried about a friend or family member. 
 - Where to connect them: 109 (24 h), 마들랜 text/KakaoTalk counselling (24 h), 1577-0199, 1388; what to do if 109 doesn't connect; 119/112 for immediate danger
 - Guidance on secrecy requests and on looking after yourself
 - Written to safe-messaging guidelines: no methods, no sensational statistics, no risk "scores", and help shown from the very first line
+
+## 청년 주거지원 찾기 · Youth Housing Support — [`youth-housing/`](youth-housing/index.html)
+
+An application-form-style checker for people aged 19–34 renting their first place. Each programme's criteria are ticked or crossed live.
+
+- Youth rent support (청년월세지원): up to ₩200k a month for 24 months, checked against the youth household (≤60% of median income), the parents' household (≤100%), deposit ≤₩50M and rent ≤₩700k
+- Youth Beotimmok jeonse loan: income ≤₩50M/yr (₩75M newly-wed), net assets ≤₩345M, deposit ≤₩300M; loan up to ₩150M or 80% of the deposit
+- 2026 standard median income table (₩2,564,238 for 1 person to ₩6,494,738 for 4)
+- Points to public rental (myhome.go.kr), city and provincial rent programmes, and the Jeonse Safety Check before borrowing
+- Criteria the sources disagree on (asset limit, application window, rent cap) are marked "?" with a prompt to check the official notice
