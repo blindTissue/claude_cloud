@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="ko" data-l="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>보이스피싱 판별기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE urgent but calm: a person may be on the phone with a scammer right now
+   IDEA a phone's incoming-call screen: the call you're on, with the red hang-up button as the verdict
+   PICTURE a phone mock-up showing the caller's claims as chat bubbles and a big hang-up verdict that updates live
+   COLOUR white paper, charcoal phone #1b1d22, hang-up red #e0312a, safe blue #1f4fbf, caution amber
+   TYPE Noto Sans KR 900 for headings and the verdict, 400/500 for text
+   LAYOUT laptop: checklist left, sticky phone right; phone: title, slim sticky verdict bar, phone, checklist */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111316);--paper:light-dark(#f5f5f3,#1a1c20);--ink:light-dark(#15171b,#ecebe7);--mute:light-dark(#5c6068,#a2a6ae);--rule:light-dark(#dcdcd6,#30333a);--red:light-dark(#d62a22,#ff6156);--amb:light-dark(#a86c00,#f2b84b);--blu:light-dark(#1f4fbf,#8fb0ff);--ph:#1b1d22}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+html[data-l=ko] [lang=en],html[data-l=en] [lang=ko]{display:none}
+a{color:var(--blu)}
+h1,h2,h3{letter-spacing:-.02em;line-height:1.15;text-wrap:balance;margin:0;font-weight:900}
+h1{font-size:clamp(30px,4.4vw,48px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
+h3{font-size:18px;margin-bottom:6px}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--red);color:#fff;padding-bottom:28px}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+header p{margin:10px 0 0;max-width:62ch}
+.lang{display:flex;border:1px solid rgba(255,255,255,.6);border-radius:999px;overflow:hidden}
+.lang button{background:none;border:0;color:#fff;font:inherit;padding:10px 18px;min-height:44px;cursor:pointer}
+.lang button[aria-pressed=true]{background:#fff;color:var(--red);font-weight:700}
+.tool{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(20px,3vw,48px);align-items:start}
+.grp{margin-bottom:22px}
+.grp>p{margin:0 0 6px;color:var(--mute);font-size:14px}
+.flag{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--rule);cursor:pointer;min-height:44px}
+.flag input{width:20px;height:20px;margin:3px 0 0;accent-color:var(--red)}
+.flag small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.flag input:focus-visible,button:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+.res{position:sticky;top:16px}
+.phone{background:var(--ph);border-radius:36px;padding:14px;max-width:360px;margin:0 auto;box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 18px 40px -24px rgba(0,0,0,.6)}
+.scr{background:#0e0f12;border-radius:26px;color:#f2f2f2;padding:22px 18px 18px;min-height:470px;display:flex;flex-direction:column}
+.who{text-align:center}
+.who small{color:#9a9ea6;font-size:13px}
+.who b{display:block;font-size:22px;margin-top:2px}
+.bub{list-style:none;margin:16px 0;padding:0;display:flex;flex-direction:column;gap:8px;flex:1}
+.bub li{background:#24262c;border-radius:16px 16px 16px 4px;padding:8px 12px;font-size:14px;max-width:92%;line-height:1.4}
+.bub li.c{background:#4a1714;box-shadow:inset 0 0 0 1px #e0312a}
+.bub li.e{color:#9a9ea6;background:none;padding-left:0}
+.vd{text-align:center}
+.vd strong{display:block;font-size:24px;font-weight:900;line-height:1.2;margin-bottom:12px}
+.hang{width:76px;height:76px;border-radius:50%;margin:0 auto;display:grid;place-items:center;background:#e0312a;transition:transform .3s}
+.hang svg{width:38px;height:38px}
+.hang.lv0{background:#3d4048}.hang.lv1{background:#b07400}
+.hang.pulse{animation:pl 1.2s ease-in-out infinite}
+@keyframes pl{50%{transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.hang.pulse{animation:none}}
+.vd p{color:#c9ccd2;font-size:14px;margin:12px 0 0}
+.never{margin-top:18px;border:2px solid var(--ink);border-radius:6px;padding:14px 16px}
+.never ul{margin:6px 0 0;padding-left:18px}
+.lv0t{color:var(--blu)}.lv1t{color:var(--amb)}.lv2t,.lv3t{color:var(--red)}
+.alt{background:var(--paper);border-block:1px solid var(--rule)}
+.sos{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:clamp(20px,3vw,48px);align-items:start}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+.steps li{display:grid;grid-template-columns:48px minmax(0,1fr);gap:14px;padding:14px 0;border-bottom:1px solid var(--rule);counter-increment:s}
+.steps li::before{content:counter(s);width:40px;height:40px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:900;font-size:18px}
+.steps li:first-child::before{background:var(--red);color:#fff}
+.steps p{margin:2px 0 0;color:var(--mute);font-size:15px}
+.nums{display:grid;gap:12px}
+.num{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:14px 16px}
+.num strong{display:block;font-size:40px;font-weight:900;line-height:1;color:var(--red);letter-spacing:-.02em}
+.num span{font-size:14px;color:var(--mute)}
+.prev{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:16px 28px}
+.prev section{border-top:4px solid var(--ink);padding-top:12px}
+.prev p{margin:0;font-size:15px}
+.share{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px);align-items:start}
+.msg{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:16px;white-space:pre-line;font-size:15px}
+.btn{font:inherit;font-size:15px;min-height:44px;padding:8px 18px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:4px;cursor:pointer;margin-top:10px}
+.btn.ghost{background:var(--bg);color:var(--ink);border-color:var(--rule)}
+footer{font-size:13px;color:var(--mute)}
+footer ul{padding-left:18px}
+.mbar{display:none}
+@media(max-width:860px){.tool,.sos,.share{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1}}
+@media(max-width:600px){.scr{min-height:380px}.mbar{display:flex;position:sticky;top:0;z-index:5;gap:10px;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--rule);font-weight:700}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div>
+    <h1><span lang="ko">지금 이 전화, 사기일까?</span><span lang="en">Is this call a scam?</span></h1>
+    <p><span lang="ko">상대가 한 말과 요구에 체크하세요. 판별 결과와 지금 해야 할 일이 바로 나옵니다. 2025년 보이스피싱 피해액은 약 1조 2,578억 원으로 사상 최대였습니다.</span><span lang="en">Tick what the caller said or asked. You get a verdict and what to do right now. Voice-phishing losses in Korea hit a record of about ₩1.26 trillion in 2025.</span></p>
+  </div>
+  <div class="lang" role="group" aria-label="Language"><button id="lk" aria-pressed="true">한국어</button><button id="le" aria-pressed="false">English</button></div>
+</div></header>
+<div class="mbar" id="mbar"></div>
+
+<main class="band"><div class="wrap tool">
+  <div id="flags"></div>
+  <aside class="res" aria-live="polite">
+    <div class="phone"><div class="scr">
+      <div class="who"><small><span lang="ko">통화 중</span><span lang="en">On a call</span></small><b id="who"></b></div>
+      <ul class="bub" id="bub"></ul>
+      <div class="vd"><strong id="vt"></strong>
+        <div class="hang" id="hang"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M12 9c-1.6 0-3.15.25-4.6.72v3.1c0 .39-.23.74-.56.9-.98.49-1.87 1.12-2.66 1.85-.18.18-.43.28-.7.28-.28 0-.53-.11-.71-.29L.29 13.08a.99.99 0 0 1 0-1.41C3.34 8.78 7.46 7 12 7s8.66 1.78 11.71 4.67c.18.18.29.43.29.71 0 .28-.11.53-.29.71l-2.48 2.48c-.18.18-.43.29-.71.29-.27 0-.52-.11-.7-.28a11.27 11.27 0 0 0-2.67-1.85.996.996 0 0 1-.56-.9v-3.1C15.15 9.25 13.6 9 12 9z"/></svg></div>
+        <p id="vp"></p></div>
+    </div></div>
+    <div class="never">
+      <h3><span lang="ko">검찰·경찰·금감원·은행은 절대로</span><span lang="en">Prosecutors, police, the FSS and banks never</span></h3>
+      <ul>
+        <li><span lang="ko">전화로 돈을 '안전계좌'로 옮기라고 하지 않습니다</span><span lang="en">ask you by phone to move money to a "safe account"</span></li>
+        <li><span lang="ko">앱 설치나 링크 클릭을 요구하지 않습니다</span><span lang="en">ask you to install an app or tap a link</span></li>
+        <li><span lang="ko">현금을 찾아 직원에게 건네라고 하지 않습니다</span><span lang="en">ask you to withdraw cash and hand it to an officer</span></li>
+        <li><span lang="ko">비밀번호·OTP·인증번호를 묻지 않습니다</span><span lang="en">ask for passwords, OTP or verification codes</span></li>
+      </ul>
+    </div>
+  </aside>
+</div></main>
+
+<section class="band alt" id="sent"><div class="wrap">
+  <h2><span lang="ko">이미 돈을 보냈다면, 지금 바로 이 순서로</span><span lang="en">Already sent money? Do this now, in this order</span></h2>
+  <div class="sos">
+    <ol class="steps">
+      <li><div><h3><span lang="ko">112 또는 송금한 은행 고객센터에 지급정지 요청</span><span lang="en">Call 112 or your bank's call centre and ask for a payment freeze</span></h3><p><span lang="ko">몇 분 차이로 돈이 빠져나갑니다. 다른 일보다 먼저 하세요. 받은 쪽 계좌의 은행에 요청해도 됩니다.</span><span lang="en">Money is moved on within minutes, so do this before anything else. You can also call the bank that holds the receiving account.</span></p></div></li>
+      <li><div><h3><span lang="ko">앱을 설치했다면 휴대폰을 비행기 모드로</span><span lang="en">If you installed an app, switch the phone to airplane mode</span></h3><p><span lang="ko">악성앱이 전화를 가로챌 수 있습니다. 신고는 다른 사람의 전화로 하고, 휴대폰은 통신사 대리점이나 서비스센터에서 점검·초기화하세요.</span><span lang="en">Malicious apps can intercept your calls. Report from someone else's phone, then have yours checked or reset at a carrier shop or service centre.</span></p></div></li>
+      <li><div><h3><span lang="ko">경찰서에서 사건사고사실확인원 발급</span><span lang="en">Get an incident confirmation (사건사고사실확인원) from the police</span></h3><p><span lang="ko">은행 피해구제 신청에 필요합니다.</span><span lang="en">You need it for the bank refund claim.</span></p></div></li>
+      <li><div><h3><span lang="ko">3영업일 안에 은행 영업점에 피해구제 신청서 제출</span><span lang="en">Within 3 business days, file a written refund claim at a bank branch</span></h3><p><span lang="ko">전화로 지급정지를 한 뒤 서면 신청을 하지 않으면 지급정지가 풀릴 수 있습니다. 정확한 기한은 은행에 확인하세요. 지급정지가 곧 환급 보장은 아닙니다.</span><span lang="en">A phone freeze can lapse if no written claim follows. Confirm the exact deadline with the bank. A freeze does not guarantee a refund.</span></p></div></li>
+      <li><div><h3><span lang="ko">2차 피해 막기</span><span lang="en">Block follow-up damage</span></h3><p><span lang="ko">계좌정보통합관리서비스(<a href="https://www.payinfo.or.kr">payinfo.or.kr</a>)에서 내 명의 계좌 일괄 지급정지, 금감원 개인정보노출자 사고예방시스템(<a href="https://pd.fss.or.kr">pd.fss.or.kr</a>) 등록, 엠세이퍼(<a href="https://www.msafer.or.kr">msafer.or.kr</a>)에서 내 명의 휴대폰 개통 확인·차단, 모든 비밀번호 변경.</span><span lang="en">Freeze all accounts in your name at <a href="https://www.payinfo.or.kr">payinfo.or.kr</a>, register as an exposed person at the FSS prevention system (<a href="https://pd.fss.or.kr">pd.fss.or.kr</a>), check and block phones opened in your name at <a href="https://www.msafer.or.kr">msafer.or.kr</a>, and change every password.</span></p></div></li>
+    </ol>
+    <div class="nums">
+      <div class="num"><strong>112</strong><span lang="ko">경찰 신고 · 지급정지 요청 (보이스피싱 신고 통합 창구)</span><span lang="en">Police report and payment freeze (the single reporting line for phishing)</span></div>
+      <div class="num"><strong>1332</strong><span lang="ko">금융감독원 · 피해구제 상담</span><span lang="en">Financial Supervisory Service, refund and recovery advice</span></div>
+      <div class="num"><strong>118</strong><span lang="ko">한국인터넷진흥원 · 스미싱·악성앱 상담</span><span lang="en">KISA, smishing and malicious-app help</span></div>
+    </div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2><span lang="ko">당하기 전에 5분이면 끝나는 예방</span><span lang="en">Five minutes of prevention, before it happens</span></h2>
+  <div class="prev">
+    <section><h3><span lang="ko">가족 암호 정하기</span><span lang="en">Agree a family code word</span></h3><p><span lang="ko">"폰이 고장 나서 새 번호"라는 문자나, 목소리·얼굴까지 흉내 내는 딥페이크에 대비해 가족끼리만 아는 질문을 정하세요.</span><span lang="en">Against "my phone broke, this is my new number" texts and deepfaked voices or video, agree a question only your family can answer.</span></p></section>
+    <section><h3><span lang="ko">명의도용 휴대폰 개통 차단</span><span lang="en">Block phones opened in your name</span></h3><p><span lang="ko"><a href="https://www.msafer.or.kr">엠세이퍼</a>에서 내 명의로 개통된 회선을 확인하고 신규 가입을 제한할 수 있습니다.</span><span lang="en">At <a href="https://www.msafer.or.kr">msafer.or.kr</a> you can see every line in your name and restrict new sign-ups.</span></p></section>
+    <section><h3><span lang="ko">은행 앱 안전 설정</span><span lang="en">Bank app safety settings</span></h3><p><span lang="ko">지연이체, 해외 IP 차단, 입금계좌 지정 서비스를 켜면 사기범이 돈을 빼가기 어려워집니다. 거래 은행에서 가입할 수 있습니다.</span><span lang="en">Turn on delayed transfers, foreign-IP blocking and designated-recipient accounts at your bank. They make it hard for fraudsters to move your money.</span></p></section>
+    <section><h3><span lang="ko">문자 속 링크는 누르지 않기</span><span lang="en">Never tap links in texts</span></h3><p><span lang="ko">택배·과태료·청첩장·부고·카드 결제 문자의 링크가 악성앱 설치로 이어집니다. 공식 앱이나 직접 찾은 번호로 확인하세요.</span><span lang="en">Links in delivery, fine, wedding, funeral or card-payment texts lead to malicious apps. Check through the official app or a number you looked up yourself.</span></p></section>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap share">
+  <div>
+    <h2><span lang="ko">부모님께 보내 주세요</span><span lang="en">Send this to your parents</span></h2>
+    <p><span lang="ko">피해자는 누구나 될 수 있습니다. 아래 메시지를 복사해 가족 단톡방에 붙여 넣으세요.</span><span lang="en">Anyone can be a victim. Copy this message into your family chat.</span></p>
+    <button type="button" class="btn" id="copy"><span lang="ko">메시지 복사</span><span lang="en">Copy message</span></button> <span id="copied" role="status"></span>
+  </div>
+  <div class="msg" id="msg"></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p><b><span lang="ko">이 도구는 법률·수사 자문이 아닙니다.</span><span lang="en">This tool is not legal or police advice.</span></b> <span lang="ko">체크 항목이 없어도 사기가 아니라는 뜻은 아닙니다. 의심되면 일단 끊고, 직접 찾은 공식 번호로 확인하세요. 2026년 12월 기준 공개 자료를 정리했으며, 입력한 내용은 어디에도 전송되지 않습니다.</span><span lang="en">No ticks does not mean it is safe. When in doubt, hang up and call back on an official number you looked up yourself. Compiled from public information as of December 2026; nothing you tick leaves your browser.</span></p>
+  <ul>
+    <li><span lang="ko">2025년 피해액 1조 2,578억 원: 경찰청 집계 (헤럴드경제 보도, 2026.1)</span><span lang="en">2025 losses of ₩1.2578 trillion: National Police Agency figures (Herald Economy, Jan 2026)</span></li>
+    <li><span lang="ko">지급정지·피해구제: 전기통신금융사기 피해 방지 및 피해금 환급에 관한 특별법</span><span lang="en">Payment freeze and refunds: Special Act on Telecommunications Financial Fraud Prevention and Refunds</span></li>
+    <li><span lang="ko">공식 정보: 금융감독원 <a href="https://www.fss.or.kr">fss.or.kr</a> · 경찰청 <a href="https://www.police.go.kr">police.go.kr</a></span><span lang="en">Official info: Financial Supervisory Service <a href="https://www.fss.or.kr">fss.or.kr</a> · National Police Agency <a href="https://www.police.go.kr">police.go.kr</a></span></li>
+  </ul>
+  <button type="button" class="btn ghost" id="clear"><span lang="ko">체크 모두 지우기</span><span lang="en">Clear all ticks</span></button>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+// [id, level c=critical h=high m=medium, ko, en, ko-sub, en-sub, bubble ko, bubble en]
+const G=[
+ {ko:'상대가 이렇게 요구했나요?',en:'Did they ask you to…',items:[
+  ['safe','c','돈을 "안전계좌"로 옮기거나 현금을 찾아 전달하라','Move money to a "safe account" or withdraw cash and hand it over','어떤 기관도 이런 요구를 하지 않습니다.','No real agency ever asks this.','자산 보호를 위해 안전계좌로 옮기셔야 합니다.','You must move your assets to a safe account.'],
+  ['app','c','앱을 설치하거나 링크를 누르라','Install an app or tap a link','원격제어·가짜 "보안앱"·가짜 검찰 앱으로 휴대폰이 장악됩니다.','Remote-control, fake "security" or fake prosecutor apps take over your phone.','이 링크로 보안 앱을 설치하세요.','Install this security app from the link.'],
+  ['secret','c','아무에게도 말하지 말라, 전화를 끊지 말라, 혼자 있는 곳(모텔 등)으로 가라','Tell no one, stay on the line, go somewhere alone (e.g. a motel)','고립시키는 것이 전형적인 수법입니다.','Isolating you is the classic tactic.','수사 보안상 가족에게도 말하면 안 됩니다.','For the investigation, don\'t even tell your family.'],
+  ['code','c','신분증 사진, 비밀번호, OTP, 인증번호를 알려 달라','Send your ID photo, password, OTP or a verification code','이 정보로 대출이 실행되고 계좌가 털립니다.','These are used to take out loans and empty accounts.','본인 확인을 위해 인증번호를 불러 주세요.','Read me the verification code to confirm it\'s you.'],
+  ['loan','c','저금리 대출로 갈아타려면 기존 대출을 개인 계좌나 직원에게 먼저 갚으라','Repay your old loan to a personal account or an "employee" to switch to a cheaper loan','금융회사는 개인 계좌나 현금으로 상환을 받지 않습니다.','Lenders never take repayments into personal accounts or in cash.','기존 대출을 이 계좌로 상환하시면 바로 승인됩니다.','Repay your old loan to this account and you\'re approved.'],
+  ['family','c','"폰 고장, 새 번호"라며 가족이 송금·상품권·인증을 부탁','A "family member" with a "new number" asks for money, gift cards or codes','반드시 원래 번호로 전화하거나 가족 암호로 확인하세요.','Always call their old number or use your family code word.','엄마 나 폰 고장나서 이 번호로 연락해. 급하게 돈 좀.','Mom, my phone broke, use this number. I need money fast.']]},
+ {ko:'상대가 이렇게 말했나요?',en:'Did they say…',items:[
+  ['agency','h','검찰·경찰·금감원·법원이다, 당신 명의가 범죄에 쓰였다','They\'re the prosecutor, police, FSS or court, and your name was used in a crime','2025년 피해의 대부분이 기관 사칭형이었습니다.','Impersonating agencies caused most losses in 2025.','서울중앙지검입니다. 고객님 명의 통장이 범죄에 연루됐습니다.','This is the Seoul prosecutor\'s office. Your account is linked to a crime.'],
+  ['cheap','h','정부지원·저금리 대출이 승인됐다','A government-backed or low-rate loan has been approved','먼저 연락해 오는 대출 권유는 의심하세요.','Be suspicious of any loan offer that comes to you.','정부지원 저금리 대출 대상자로 선정되셨습니다.','You\'ve been selected for a low-rate government loan.'],
+  ['sms','h','택배·과태료·청첩장·부고·해외결제 문자에 링크가 있다','A delivery, fine, wedding, funeral or overseas-payment text with a link','"본인 아니면 연락하라"는 번호도 사기범입니다.','The "call us if this wasn\'t you" number is the scammer too.','[국외발신] 해외결제 98만원 승인. 본인 아니면 연락바랍니다.','[Intl] ₩980,000 overseas payment approved. Call if this wasn\'t you.'],
+  ['invest','h','고수익 투자 리딩방, 코인·주식 "확정 수익"','A high-return investment chat room or "guaranteed" crypto or stock profits','확정 수익을 약속하는 투자는 사기입니다.','Any investment that promises guaranteed returns is a scam.','이번 종목 확정 수익 300%, 오늘만 참여 가능.','Guaranteed 300% on this stock, today only.']]},
+ {ko:'이런 상황인가요?',en:'Is any of this true?',items:[
+  ['number','m','발신번호가 기관이나 은행 번호처럼 보인다','The caller ID looks like an agency or bank','발신번호는 조작할 수 있습니다. 끊고 직접 거세요.','Caller ID can be faked. Hang up and dial yourself.','(발신: 02-xxx-xxxx 검찰청)','(Caller ID: 02-xxx-xxxx Prosecutors\' Office)'],
+  ['video','m','영상통화로 얼굴이나 목소리를 보여 줬다','They showed a face or voice on a video call','딥페이크로 가족·직원 얼굴과 목소리를 흉내 냅니다.','Deepfakes can copy faces and voices of family or officials.','(영상통화로 얼굴을 보여 줌)','(Showed a face on video)'],
+  ['knows','m','내 이름, 주소, 계좌를 이미 알고 있다','They already knew your name, address or account','유출된 개인정보입니다. 진짜라는 증거가 아닙니다.','That\'s leaked data, not proof they\'re real.','홍길동 고객님 맞으시죠? 주소가 ○○동이시고요.','You\'re Mr Hong, right? You live in ○○-dong.']]}];
+const ALL=G.flatMap(g=>g.items);
+let L='ko',S=new Set(['agency','app']);
+try{const l=localStorage.getItem('phish-lang');if(l==='en'||l==='ko')L=l}catch(e){}
+const t=(k,e)=>L==='ko'?k:e;
+$('flags').innerHTML=G.map(g=>`<div class="grp"><h2 style="font-size:22px"><span lang="ko">${g.ko}</span><span lang="en">${g.en}</span></h2>${g.items.map(f=>`<label class="flag"><input type="checkbox" id="f-${f[0]}" value="${f[0]}"><span><span lang="ko">${f[2]}</span><span lang="en">${f[3]}</span><small><span lang="ko">${f[4]}</span><span lang="en">${f[5]}</span></small></span></label>`).join('')}</div>`).join('');
+const MSG={ko:'[보이스피싱 주의] 꼭 읽어 주세요\n\n검찰·경찰·금감원·은행은 전화로 절대\n- 돈을 "안전계좌"로 옮기라고 하지 않아요\n- 앱 설치나 링크 클릭을 시키지 않아요\n- 현금을 찾아 전달하라고 하지 않아요\n- 비밀번호·인증번호를 묻지 않아요\n\n가족이 "폰 고장, 새 번호"라며 돈을 부탁하면 원래 번호로 꼭 전화해서 확인하세요.\n\n돈을 보냈다면 바로 112에 전화해서 지급정지를 요청하세요. (금감원 1332)',
+ en:'[Phone scam warning] Please read\n\nProsecutors, police, the FSS and banks will NEVER, by phone:\n- ask you to move money to a "safe account"\n- make you install an app or tap a link\n- ask you to withdraw cash and hand it over\n- ask for passwords or verification codes\n\nIf "family" texts from a "new number" asking for money, call their old number first.\n\nIf you sent money, call 112 immediately and ask for a payment freeze. (FSS: 1332)'};
+let last=-1;
+function render(){
+ ALL.forEach(f=>$('f-'+f[0]).checked=S.has(f[0]));
+ const on=ALL.filter(f=>S.has(f[0]));
+ const nc=on.filter(f=>f[1]==='c').length,nh=on.filter(f=>f[1]==='h').length,nm=on.filter(f=>f[1]==='m').length;
+ const lv=nc?3:nh?2:nm?1:0;
+ const V=[[t('체크된 신호 없음','No warning signs ticked'),t('그래도 돈 이야기가 나오면 일단 끊고, 직접 찾은 공식 번호로 다시 거세요.','If money comes up anyway, hang up and call back on an official number you looked up.')],
+  [t('주의하세요','Be careful'),t('이 신호만으로 진짜라고 믿으면 안 됩니다. 끊고 직접 확인하세요.','These signs don\'t prove the caller is real. Hang up and check yourself.')],
+  [t('사기일 가능성이 매우 높습니다','Very likely a scam'),t('끊고, 직접 찾은 공식 번호로 확인하세요. 절대 송금하지 마세요.','Hang up and check on an official number you look up. Do not send money.')],
+  [t('지금 끊으세요. 사기입니다.','Hang up now. This is a scam.'),t('어떤 기관도 이런 요구를 하지 않습니다. 이미 송금했다면 즉시 112에 지급정지를 요청하세요.','No real agency asks this. If you already sent money, call 112 now for a payment freeze.')]][lv];
+ $('vt').textContent=V[0];$('vp').textContent=V[1];
+ const h=$('hang');h.className='hang lv'+lv+(lv===3?' pulse':'');
+ $('who').textContent=on.find(f=>f[0]==='agency')?t('"서울중앙지검 수사관"','"Prosecutor\'s investigator"'):on.find(f=>f[0]==='family')?t('"엄마 나야" (모르는 번호)','"Mom, it\'s me" (unknown number)'):t('모르는 번호','Unknown number');
+ const b=$('bub');b.innerHTML='';
+ const sh=on.slice(-4);
+ if(!sh.length){const li=document.createElement('li');li.className='e';li.textContent=t('왼쪽에서 상대가 한 말에 체크하세요.','Tick what the caller said.');b.append(li)}
+ sh.forEach(f=>{const li=document.createElement('li');if(f[1]==='c')li.className='c';li.textContent=t(f[6],f[7]);b.append(li)});
+ const mb=$('mbar');mb.innerHTML='';const s1=document.createElement('span');s1.className='lv'+lv+'t';s1.textContent=V[0];const s2=document.createElement('a');s2.href='#sent';s2.textContent=t('송금했다면','Sent money?');mb.append(s1,s2);
+ $('msg').textContent=MSG[L];
+}
+function labels(){document.documentElement.dataset.l=L;document.documentElement.lang=L;$('lk').setAttribute('aria-pressed',L==='ko');$('le').setAttribute('aria-pressed',L==='en');document.title=t('보이스피싱 판별기','Phone Scam Check')}
+$('flags').addEventListener('change',e=>{if(e.target.checked)S.add(e.target.value);else S.delete(e.target.value);render()});
+const setL=l=>{L=l;try{localStorage.setItem('phish-lang',l)}catch(e){}labels();render()};
+$('lk').addEventListener('click',()=>setL('ko'));$('le').addEventListener('click',()=>setL('en'));
+$('clear').addEventListener('click',()=>{S.clear();render()});
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(MSG[L]);$('copied').textContent=t('복사됨','Copied')}catch(e){$('copied').textContent=t('복사할 수 없습니다. 위 글을 길게 눌러 복사하세요.','Copy not available; select the text instead.')}});
+labels();render();
+}
+</script>
+</body>
+</html>

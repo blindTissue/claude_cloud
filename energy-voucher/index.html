@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ko" data-l="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>겨울 난방비 지원 찾기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700;800&family=Do+Hyeon&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday and warm: often filled in by a grown child or a neighbour for an older person
+   IDEA a winter heating bill slip from the community centre: questions on the left, the warmth you get on the right
+   PICTURE a radiator whose fins fill with warm colour as the support adds up, the total and the days left before the deadline
+   COLOUR deep winter blue #0d3557, snow white, heat orange #f05a28, soft frost #e7f0f7
+   TYPE Do Hyeon for headings and figures (signage lettering), Nanum Gothic for text
+   LAYOUT laptop: questions left, radiator + result right (sticky); phone: title, deadline bar, result, questions */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1622);--paper:light-dark(#eef4f9,#122233);--ink:light-dark(#0f2033,#e8eef4);--mute:light-dark(#526174,#9fb0c2);--rule:light-dark(#d2deea,#26394d);--heat:light-dark(#e2501f,#ff7a4a);--blue:#0d3557;--cold:light-dark(#9bb7cf,#3c5670)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.65 "Nanum Gothic",system-ui,sans-serif;overflow-x:clip}
+html[data-l=ko] [lang=en],html[data-l=en] [lang=ko]{display:none}
+a{color:light-dark(#0d5a94,#8cc4ff)}
+h1,h2,h3{font-family:"Do Hyeon","Nanum Gothic",sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(34px,4.8vw,52px)}
+h2{font-size:clamp(26px,3vw,34px);margin-bottom:12px}
+h3{font-size:21px;margin-bottom:6px}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--blue);color:#fff;padding-bottom:28px}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+header p{margin:10px 0 0;max-width:62ch;color:#cfe0ef}
+.dl{display:inline-block;margin-top:14px;background:var(--heat);color:#fff;font-weight:800;padding:6px 12px;border-radius:4px}
+.lang{display:flex;border:1px solid rgba(255,255,255,.6);border-radius:999px;overflow:hidden}
+.lang button{background:none;border:0;color:#fff;font:inherit;padding:10px 18px;min-height:44px;cursor:pointer}
+.lang button[aria-pressed=true]{background:#fff;color:var(--blue);font-weight:800}
+.tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}
+.q{margin-bottom:22px}
+.q>h3 span.n{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--blue);color:#fff;font-size:17px;margin-right:8px;vertical-align:2px}
+.q>p{margin:0 0 8px;color:var(--mute);font-size:14px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{position:relative}
+.opt input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0;cursor:pointer}
+.opt>span{display:block;padding:10px 16px;min-height:44px;border:1px solid var(--rule);border-radius:999px;background:var(--bg);font-size:15px;line-height:1.5}
+.opt input:checked+span{background:var(--blue);border-color:var(--blue);color:#fff;font-weight:700}
+.opt input:focus-visible+span{outline:3px solid var(--heat);outline-offset:2px}
+button:focus-visible{outline:3px solid var(--heat);outline-offset:2px}
+.sample{font-size:13px;color:var(--mute);margin:0 0 16px}
+.res{position:sticky;top:16px;background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:clamp(16px,2vw,24px)}
+.top{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:end}
+.rad{display:flex;gap:6px;align-items:flex-end;height:170px;padding:0 8px 10px;border-bottom:8px solid var(--ink);border-radius:2px;position:relative}
+.rad::before{content:"";position:absolute;left:-6px;right:-6px;bottom:-8px;height:8px;background:var(--ink);border-radius:4px}
+.fin{width:22px;height:100%;border-radius:11px 11px 4px 4px;background:var(--cold);position:relative;overflow:hidden}
+.fin i{position:absolute;left:0;right:0;bottom:0;background:linear-gradient(var(--heat),#ffb35c);transition:height .5s}
+@media(prefers-reduced-motion:reduce){.fin i{transition:none}}
+.sum small{display:block;color:var(--mute);font-size:14px}
+.big{font:400 clamp(40px,5vw,60px)/1 "Do Hyeon",sans-serif;color:var(--heat);font-variant-numeric:tabular-nums;white-space:nowrap}
+.verdict{font:400 24px/1.25 "Do Hyeon",sans-serif;margin:16px 0 6px}
+.list{list-style:none;margin:10px 0 0;padding:0}
+.list li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:9px 0;border-bottom:1px solid var(--rule);font-size:15px}
+.list li b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.list li small{display:block;color:var(--mute);font-size:13px}
+.notes{margin:12px 0 0;padding-left:18px;font-size:14px}
+.notes li{margin-bottom:4px}
+.cta{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,12em),1fr));gap:10px;margin-top:16px}
+.cta div{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;font-size:14px}
+.cta strong{display:block;font:400 26px/1.1 "Do Hyeon",sans-serif;color:var(--ink);white-space:nowrap}
+.alt{background:var(--paper);border-block:1px solid var(--rule)}
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,40px)}
+.how section{border-top:4px solid var(--blue);padding-top:12px}
+.how ul{padding-left:18px;margin:8px 0 0}.how li{margin-bottom:6px}
+.cold{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px)}
+.cold ul{padding-left:18px}
+.e119{border:2px solid var(--heat);border-radius:8px;padding:16px}
+.e119 strong{font:400 44px/1 "Do Hyeon",sans-serif;color:var(--heat)}
+footer{font-size:13px;color:var(--mute)}
+footer ul{padding-left:18px}
+.btn{font:inherit;font-size:14px;min-height:44px;padding:8px 16px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer}
+.mbar{display:none}
+@media(max-width:860px){.tool,.cold{grid-template-columns:minmax(0,1fr)}.how{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1}}
+@media(max-width:600px){.top{grid-template-columns:minmax(0,1fr)}.rad{height:110px;justify-content:space-between}.fin{width:14%}.big{white-space:normal}.mbar{display:flex;position:sticky;top:0;z-index:5;gap:10px;justify-content:space-between;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--rule);font-weight:800}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div>
+    <h1><span lang="ko">올겨울 난방비, 받을 수 있는 지원 찾기</span><span lang="en">Find the heating help you can get this winter</span></h1>
+    <p><span lang="ko">질문 다섯 개에 답하면 에너지바우처 대상 여부, 예상 금액, 가스·전기요금 할인을 한 번에 알려 드립니다. 부모님이나 이웃 어르신을 대신해 확인해 보세요.</span><span lang="en">Answer five questions to see whether you qualify for the energy voucher, how much you'd get, and which gas and electricity discounts apply. You can also check on behalf of a parent or an older neighbour.</span></p>
+    <span class="dl" id="dl"></span>
+  </div>
+  <div class="lang" role="group" aria-label="Language"><button id="lk" aria-pressed="true">한국어</button><button id="le" aria-pressed="false">English</button></div>
+</div></header>
+<div class="mbar" id="mbar"></div>
+
+<main class="band"><div class="wrap tool">
+  <form id="f" autocomplete="off">
+    <p class="sample"><span lang="ko">예시: 기초생활 생계급여를 받는 70대 혼자 사는 어르신, 등유 보일러. 직접 바꿔 보세요.</span><span lang="en">Example: a woman in her 70s living alone on livelihood benefit, heating with a kerosene boiler. Change the answers to your own.</span></p>
+    <div class="q"><h3><span class="n">1</span><span lang="ko">어떤 복지급여를 받고 있나요?</span><span lang="en">Which welfare benefit does the household get?</span></h3><div class="opts" id="o-ben"></div></div>
+    <div class="q"><h3><span class="n">2</span><span lang="ko">같이 사는 가족(본인 포함) 중 해당되는 사람</span><span lang="en">Does anyone in the household (including you) fit these?</span></h3><p><span lang="ko">여러 개 선택 가능</span><span lang="en">Choose all that apply</span></p><div class="opts" id="o-mem"></div></div>
+    <div class="q"><h3><span class="n">3</span><span lang="ko">주민등록상 세대원 수</span><span lang="en">People registered in the household</span></h3><div class="opts" id="o-size"></div></div>
+    <div class="q"><h3><span class="n">4</span><span lang="ko">주로 무엇으로 난방하나요?</span><span lang="en">Main heating fuel</span></h3><div class="opts" id="o-fuel"></div></div>
+    <div class="q"><h3><span class="n">5</span><span lang="ko">올해 이미 받은 지원</span><span lang="en">Support already received this year</span></h3><div class="opts" id="o-oth"></div></div>
+    <button type="button" class="btn" id="reset"><span lang="ko">예시로 되돌리기</span><span lang="en">Reset to example</span></button>
+  </form>
+
+  <section class="res" aria-live="polite">
+    <div class="top">
+      <div class="rad" id="rad" aria-hidden="true"></div>
+      <div class="sum"><small><span lang="ko">이번 사업연도 예상 지원 (연간)</span><span lang="en">Estimated support this programme year</span></small><div class="big" id="tot"></div></div>
+    </div>
+    <div class="verdict" id="vd"></div>
+    <ul class="list" id="list"></ul>
+    <ul class="notes" id="notes"></ul>
+    <div class="cta">
+      <div><strong>1600-3190</strong><span lang="ko">에너지바우처 상담</span><span lang="en">Energy voucher helpline</span></div>
+      <div><strong>129</strong><span lang="ko">보건복지상담 · 긴급복지</span><span lang="en">Welfare helpline, emergency aid</span></div>
+    </div>
+  </section>
+</div></main>
+
+<section class="band alt"><div class="wrap">
+  <h2><span lang="ko">신청은 이렇게</span><span lang="en">How to apply</span></h2>
+  <div class="how">
+    <section><h3><span lang="ko">어디서</span><span lang="en">Where</span></h3><ul>
+      <li><span lang="ko">주민등록 주소지 읍·면·동 행정복지센터(주민센터) 방문</span><span lang="en">In person at the community centre (행정복지센터) for your registered address</span></li>
+      <li><span lang="ko">온라인: 복지로</span><span lang="en">Online: Bokjiro</span> <a href="https://www.bokjiro.go.kr">bokjiro.go.kr</a></li>
+      <li><span lang="ko">가족이나 담당 공무원이 대리 신청할 수 있습니다</span><span lang="en">Family members or a case worker can apply on your behalf</span></li>
+    </ul></section>
+    <section><h3><span lang="ko">언제까지</span><span lang="en">By when</span></h3><ul>
+      <li><span lang="ko">신청: 2026년 12월 31일까지</span><span lang="en">Apply by 31 December 2026</span></li>
+      <li><span lang="ko">겨울분 사용: 2026년 10월 1일 ~ 2027년 5월 31일</span><span lang="en">Winter credit usable 1 Oct 2026 – 31 May 2027</span></li>
+      <li><span lang="ko">여름에 많이 썼다면 남은 잔액만 겨울에 쓸 수 있습니다</span><span lang="en">If you spent a lot in summer, only the remaining balance is left for winter</span></li>
+    </ul></section>
+    <section><h3><span lang="ko">어떻게 쓰나</span><span lang="en">How it's used</span></h3><ul>
+      <li><span lang="ko">요금차감: 전기·도시가스·지역난방 고지서에서 자동으로 빠짐</span><span lang="en">Bill deduction: taken off electricity, city-gas or district-heating bills automatically</span></li>
+      <li><span lang="ko">카드(국민행복카드): 등유·LPG·연탄을 살 때 결제</span><span lang="en">Card (National Happiness Card): pay for kerosene, LPG or briquettes</span></li>
+      <li><span lang="ko">잔액 확인:</span><span lang="en">Check your balance:</span> <a href="https://www.energyv.or.kr">energyv.or.kr</a></li>
+    </ul></section>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap cold">
+  <div>
+    <h2><span lang="ko">한파 때 어르신 안부 확인</span><span lang="en">Checking on older people in a cold snap</span></h2>
+    <ul>
+      <li><span lang="ko">난방비 걱정에 보일러를 끄고 지내는 분이 많습니다. 실내가 춥지 않은지 직접 확인해 주세요.</span><span lang="en">Many older people switch off the boiler to save money. Check that their home is actually warm.</span></li>
+      <li><span lang="ko">말이 어눌해지거나, 심하게 떨거나, 졸려하면 저체온증일 수 있습니다.</span><span lang="en">Slurred speech, violent shivering or drowsiness can mean hypothermia.</span></li>
+      <li><span lang="ko">공과금이 밀려 있다면 129로 긴급복지 지원을 문의하세요.</span><span lang="en">If utility bills are overdue, call 129 to ask about emergency welfare support.</span></li>
+    </ul>
+  </div>
+  <div class="e119"><span lang="ko">저체온증이 의심되면</span><span lang="en">If you suspect hypothermia</span><br><strong>119</strong><p style="margin:6px 0 0"><span lang="ko">따뜻한 곳으로 옮기고 젖은 옷을 벗긴 뒤 담요로 감싸세요.</span><span lang="en">Move them somewhere warm, remove wet clothing and wrap them in blankets.</span></p></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p><b><span lang="ko">이 결과는 예상치이며 최종 판정은 주민센터가 합니다.</span><span lang="en">This is an estimate; the community centre makes the final decision.</span></b> <span lang="ko">2026년 12월 기준 공개 자료를 정리했습니다. 세대원 기준 연령(노인·영유아 등)의 정확한 출생연도와 요금 할인 금액은 기관에 확인하세요. 입력한 정보는 어디에도 전송되지 않습니다.</span><span lang="en">Compiled from public information as of December 2026. Confirm the exact birth-year cut-offs (for older people, young children, etc.) and discount amounts with the agencies. Nothing you enter leaves your browser.</span></p>
+  <ul>
+    <li><span lang="ko">2026년 에너지바우처 연간 지원액: 1인 295,200원, 2인 407,500원, 3인 532,700원, 4인 이상 701,300원. 신청 2026.6.15~12.31 (한국에너지공단 에너지바우처)</span><span lang="en">2026 energy voucher, annual: 1 person ₩295,200; 2 ₩407,500; 3 ₩532,700; 4+ ₩701,300. Applications 15 Jun – 31 Dec 2026 (Korea Energy Agency)</span></li>
+    <li><span lang="ko">등유·LPG 사용 가구 14만 7천 원 추가(12.9부터 카드 충전), 지역난방 월 최대 7만 3천 원, 도시가스 월 최대 14만 8천 원, 전기 월 최대 1만 6천 원 경감: 2026~2027 겨울철 취약계층 보호대책 (2026.11.10 국무회의, 파이낸셜뉴스 보도)</span><span lang="en">₩147,000 extra for kerosene/LPG homes (loaded from 9 Dec); discounts up to ₩73,000/month district heating, ₩148,000/month city gas, ₩16,000/month electricity: 2026–27 winter protection plan (Cabinet, 10 Nov 2026, Financial News)</span></li>
+    <li><span lang="ko">연탄쿠폰·긴급복지 동절기 연료비·연탄전환 바우처를 받으면 에너지바우처는 여름분만 지원</span><span lang="en">Households receiving briquette coupons, emergency winter fuel aid or the briquette-conversion voucher get only the summer part of the energy voucher</span></li>
+  </ul>
+  <button type="button" class="btn" id="copy"><span lang="ko">결과 복사 (가족에게 보내기)</span><span lang="en">Copy result (send to family)</span></button> <span id="copied" role="status"></span>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const AMT={1:295200,2:407500,3:532700,4:701300},SUM={1:40700,2:58800,3:75800},EXTRA=147000;
+const Q={
+ ben:{type:'radio',o:[['basic','생계·의료·주거·교육급여 수급','Livelihood, medical, housing or education benefit'],['near','차상위계층','Near-poverty (차상위) group'],['none','해당 없음','None']]},
+ mem:{type:'checkbox',o:[['old','만 65세 이상 어르신','Aged 65+'],['baby','영유아 (취학 전)','Young child (pre-school)'],['dis','등록 장애인','Registered disability'],['preg','임산부','Pregnant'],['ill','중증·희귀·중증난치질환자','Serious, rare or intractable illness'],['single','한부모가족','Single-parent family'],['youth','소년소녀가정','Child-headed household'],['nobody','해당 없음','None of these']]},
+ size:{type:'radio',o:[['1','1명','1'],['2','2명','2'],['3','3명','3'],['4','4명 이상','4 or more']]},
+ fuel:{type:'radio',o:[['gas','도시가스','City gas'],['dh','지역난방','District heating'],['oil','등유·LPG','Kerosene or LPG'],['coal','연탄','Coal briquettes'],['elec','전기','Electricity']]},
+ oth:{type:'checkbox',o:[['coupon','연탄쿠폰','Briquette coupon'],['emerg','긴급복지 동절기 연료비','Emergency winter fuel aid'],['nothing','없음','None']]}};
+const EX={ben:'basic',mem:['old'],size:'1',fuel:'oil',oth:['nothing']};
+let L='ko',S;
+try{S=JSON.parse(localStorage.getItem('ev-v1'))}catch(e){}
+if(!S||typeof S!=='object'||!Array.isArray(S.mem))S=structuredClone(EX);
+try{const l=localStorage.getItem('ev-lang');if(l==='en'||l==='ko')L=l}catch(e){}
+const t=(k,e)=>L==='ko'?k:e;
+const won=v=>L==='ko'?Math.round(v).toLocaleString('ko')+'원':'₩'+Math.round(v).toLocaleString('en');
+for(const k in Q)$('o-'+k).innerHTML=Q[k].o.map(o=>`<label class="opt"><input type="${Q[k].type}" name="${k}" value="${o[0]}"><span><span lang="ko">${o[1]}</span><span lang="en">${o[2]}</span></span></label>`).join('');
+$('rad').innerHTML=Array.from({length:8},()=>'<div class="fin"><i></i></div>').join('');
+function load(){for(const k in Q)document.querySelectorAll(`[name=${k}]`).forEach(i=>i.checked=Array.isArray(S[k])?S[k].includes(i.value):S[k]===i.value)}
+function read(){const r={};for(const k in Q){const v=[...document.querySelectorAll(`[name=${k}]:checked`)].map(i=>i.value);r[k]=Q[k].type==='radio'?(v[0]||''):v}return r}
+let msg='';
+function days(){const n=new Date(),d=new Date(2026,11,31),a=new Date(n.getFullYear(),n.getMonth(),n.getDate());return Math.round((d-a)/864e5)}
+function calc(e){
+ if(e&&e.target&&e.target.type==='checkbox'){const g=e.target.name,x=g==='mem'?'nobody':g==='oth'?'nothing':null;
+  if(x&&e.target.checked){document.querySelectorAll(`[name=${g}]`).forEach(i=>{if(e.target.value===x?i.value!==x:i.value===x)i.checked=false})}}
+ S=read();try{localStorage.setItem('ev-v1',JSON.stringify(S))}catch(er){}
+ const dl=days();
+ $('dl').textContent=dl>=0?t(`에너지바우처 신청 마감까지 ${dl}일 (12월 31일)`,`${dl} days left to apply for the energy voucher (31 Dec)`):t('2026년 신청이 마감되었습니다. 2027년 공고를 확인하세요.','2026 applications have closed. Watch for the 2027 notice.');
+ const sz=+S.size||1,members=S.mem.filter(m=>m!=='nobody'),onlySummer=S.oth.includes('coupon')||S.oth.includes('emerg');
+ const elig=S.ben==='basic'&&members.length>0;
+ const items=[];let total=0;
+ if(elig){const a=onlySummer?(SUM[sz]||null):AMT[sz];
+  if(a){items.push([t('에너지바우처','Energy voucher'),onlySummer?t('여름분만 (겨울은 다른 연료 지원과 중복 불가)','Summer part only (cannot combine with other winter fuel aid)'):t(`${sz>=4?'4인 이상':sz+'인'} 세대 연간 총액`,`Annual total, ${sz>=4?'4+':sz}-person household`),a]);total+=a}
+  else items.push([t('에너지바우처','Energy voucher'),t('여름분만 지원 (금액은 주민센터 확인)','Summer part only (ask the centre for the amount)'),null]);
+  if(S.fuel==='oil'&&!onlySummer){items.push([t('등유·LPG 추가 지원','Kerosene/LPG top-up'),t('12월 9일부터 카드에 충전','Loaded onto the card from 9 Dec'),EXTRA]);total+=EXTRA}}
+ const disc=S.ben==='basic'||S.ben==='near';
+ if(disc){if(S.fuel==='gas')items.push([t('도시가스 요금 경감','City-gas discount'),t('겨울철 월 최대 148,000원 · 가스회사에 신청','Up to ₩148,000/month in winter · apply to your gas company'),null]);
+  if(S.fuel==='dh')items.push([t('지역난방 요금 경감','District-heating discount'),t('월 최대 73,000원','Up to ₩73,000/month'),null]);
+  items.push([t('전기요금 할인','Electricity discount'),t('월 최대 16,000원 · 한전 123','Up to ₩16,000/month · KEPCO 123'),null])}
+ if(S.fuel==='coal'&&!S.oth.includes('coupon')&&disc)items.push([t('연탄쿠폰','Briquette coupon'),t('연탄 사용 저소득 가구 · 주민센터 문의 (선택 시 바우처는 여름분만)','For low-income briquette users · ask the centre (then the voucher covers summer only)'),null]);
+ $('tot').textContent=won(total);
+ const lv=total>0?Math.min(8,Math.max(1,Math.round(total/90000))):disc?1:0;
+ document.querySelectorAll('.fin i').forEach((f,i)=>f.style.height=(i<lv?100:i===lv?35:0)+'%');
+ $('vd').textContent=elig?t('에너지바우처 대상일 가능성이 높습니다','You are likely eligible for the energy voucher'):S.ben==='basic'?t('수급 가구지만 세대원 조건을 확인해야 합니다','Benefit household, but check the household-member conditions'):disc?t('바우처 대상은 아니지만 요금 할인을 받을 수 있습니다','Not eligible for the voucher, but bill discounts apply'):t('기본 대상은 아니지만, 위기 상황이면 129에 문의하세요','Not in the main groups, but call 129 if you are in crisis');
+ const ul=$('list');ul.innerHTML='';
+ items.forEach(it=>{const li=document.createElement('li');const a=document.createElement('span');a.textContent=it[0];const s=document.createElement('small');s.textContent=it[1];a.append(s);const b=document.createElement('b');b.textContent=it[2]?won(it[2]):t('할인','Discount');li.append(a,b);ul.append(li)});
+ const N=[];
+ if(S.ben==='basic'&&!members.length)N.push(t('노인·영유아·장애인·임산부·질환자·한부모·소년소녀가정 중 한 명이 있어야 합니다.','Someone in the household must be older, a young child, disabled, pregnant, seriously ill, a single parent or in a child-headed household.'));
+ if(elig&&dl>=0)N.push(t(`아직 신청하지 않았다면 ${dl}일 안에 주민센터나 복지로에서 신청하세요.`,`If you haven't applied yet, apply within ${dl} days at the community centre or on Bokjiro.`));
+ if(elig)N.push(t('여름에 쓴 금액은 연간 총액에서 빠집니다. 잔액은 energyv.or.kr에서 확인하세요.','Summer spending comes out of the annual total. Check the balance at energyv.or.kr.'));
+ if(S.ben==='none')N.push(t('갑작스러운 실직·질병 등으로 난방비를 낼 수 없다면 긴급복지지원(129)을 받을 수 있습니다.','If job loss or illness means you can\'t pay for heating, you may get emergency welfare support (129).'));
+ $('notes').innerHTML='';N.forEach(x=>{const li=document.createElement('li');li.textContent=x;$('notes').append(li)});
+ const mb=$('mbar');mb.innerHTML='';const m1=document.createElement('span');m1.textContent=dl>=0?t(`신청 마감 D-${dl}`,`Deadline in ${dl} days`):t('마감','Closed');const m2=document.createElement('span');m2.style.color='var(--heat)';m2.textContent=won(total);mb.append(m1,m2);
+ msg=t(`[겨울 난방비 지원 확인]\n${$('vd').textContent}\n${items.map(i=>'- '+i[0]+(i[2]?' '+won(i[2]):'')+': '+i[1]).join('\n')}\n\n신청: 주민센터 또는 복지로 (12월 31일까지)\n문의: 에너지바우처 1600-3190, 복지 129`,
+  `[Winter heating support check]\n${$('vd').textContent}\n${items.map(i=>'- '+i[0]+(i[2]?' '+won(i[2]):'')+': '+i[1]).join('\n')}\n\nApply: community centre or bokjiro.go.kr (by 31 Dec)\nHelp: energy voucher 1600-3190, welfare 129`);
+}
+function labels(){document.documentElement.dataset.l=L;document.documentElement.lang=L;$('lk').setAttribute('aria-pressed',L==='ko');$('le').setAttribute('aria-pressed',L==='en');document.title=t('겨울 난방비 지원 찾기','Winter Heating Help')}
+$('f').addEventListener('change',calc);
+$('reset').addEventListener('click',()=>{S=structuredClone(EX);load();calc()});
+const setL=l=>{L=l;try{localStorage.setItem('ev-lang',l)}catch(e){}labels();calc()};
+$('lk').addEventListener('click',()=>setL('ko'));$('le').addEventListener('click',()=>setL('en'));
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(msg);$('copied').textContent=t('복사됨','Copied')}catch(e){$('copied').textContent=t('복사할 수 없습니다','Copy not available')}});
+load();labels();calc();
+}
+</script>
+</body>
+</html>

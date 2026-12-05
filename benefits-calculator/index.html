@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="ko" data-l="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>놓친 복지 계산기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&family=Noto+Sans+KR:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a clear auditor's worksheet — calm, exact, money first.
+   IDEA: the household's benefits ledger: what you're owed, line by line, with the working shown.
+   PICTURE: the live ledger — one large yearly figure on a yellow slab, then bars per programme.
+   COLOUR and TYPE: white, ink #101418, warm yellow #ffd84a only behind the key figure, slate; Manrope + Noto Sans KR.
+   LAYOUT: form left, sticky ledger right; stacks title, ledger, form under 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#101418);--ink:light-dark(#101418,#e9edf1);--mut:light-dark(#5a6672,#9aa6b2);
+ --line:light-dark(#e3e7eb,#25303a);--card:light-dark(#f5f7f9,#161d24);--y:#ffd84a;--ok:light-dark(#11663f,#5ad69a);--no:light-dark(#9aa3ad,#56626e);--q:light-dark(#8a5a00,#f0b84a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html[data-l=ko] [lang=en],html[data-l=en] [lang=ko]{display:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,"Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding:28px max(4vw,16px) 8px;max-width:1320px;margin:auto}
+h1{font-size:clamp(28px,4vw,42px);line-height:1.08;margin:0;text-wrap:balance;font-weight:800}
+.sub{color:var(--mut);margin:6px 0 0;max-width:62ch}
+.lang{display:flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.lang button{all:unset;cursor:pointer;padding:8px 14px;font-weight:600;min-height:28px}
+.lang button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:32px;padding:16px max(4vw,16px) 48px;max-width:1320px;margin:auto;align-items:start}
+fieldset{border:0;border-top:1px solid var(--line);margin:0;padding:18px 0}
+legend{font-weight:800;font-size:18px;padding:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+input,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:9px 10px;min-height:44px;width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #3b82f6;outline-offset:2px}
+.chk{display:flex;align-items:center;gap:8px;color:var(--ink);min-height:44px}
+.chk input{width:20px;height:20px;min-height:0;accent-color:#101418}
+.member{background:var(--card);border-radius:12px;padding:14px;margin-bottom:12px}
+.mhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700}
+.btn{font:inherit;font-weight:700;border:1px solid var(--ink);background:transparent;color:var(--ink);border-radius:8px;padding:10px 14px;min-height:44px;cursor:pointer}
+.btn.small{border:0;color:var(--mut);padding:6px 10px}
+.more summary{cursor:pointer;color:var(--mut);font-size:14px;padding:8px 0;min-height:36px}
+.won{position:relative}.won input{padding-right:30px;text-align:right}.won::after{content:"원";position:absolute;right:10px;bottom:11px;color:var(--mut);font-size:14px}
+html[data-l=en] .won::after{content:"₩"}
+#ledger{position:sticky;top:12px;border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--bg)}
+.key{background:var(--y);color:#101418;border-radius:10px;padding:16px 18px;margin-bottom:14px}
+.key small{display:block;font-weight:600}
+.big{font-size:clamp(34px,5vw,52px);font-weight:800;line-height:1.05;white-space:nowrap;font-variant-numeric:tabular-nums}
+.key .meta{font-size:14px;margin-top:4px}
+.status{color:var(--mut);font-size:14px;margin:0 0 10px;min-height:20px}
+.prog{width:100%;height:4px;background:var(--line);border-radius:4px;overflow:hidden;margin-bottom:10px}.prog i{display:block;height:100%;width:0;background:var(--ink);transition:width .3s}
+.row{border-top:1px solid var(--line)}
+.row>summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:12px 2px;cursor:pointer}
+.row>summary::-webkit-details-marker{display:none}
+.nm{font-weight:700}.amt{text-align:right;font-weight:800;white-space:nowrap;font-variant-numeric:tabular-nums}
+.bar{grid-column:1/-1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}
+.row.got .bar i{background:var(--no)}.row.got .nm{text-decoration:line-through;text-decoration-color:var(--mut)}
+.tag{font-size:13px;font-weight:600}.tag.ok{color:var(--ok)}.tag.q{color:var(--q)}.tag.no{color:var(--no)}
+.body{padding:0 2px 14px;font-size:15px}
+.body ul{margin:6px 0;padding-left:0;list-style:none}.body li{display:flex;gap:8px}.body li b{flex:none;width:1.2em;text-align:center}
+.p{color:var(--ok)}.f{color:#c0392b}.u{color:var(--q)}
+.warn{font-size:13px;color:var(--q)}
+.apply{color:var(--mut)}
+h3{font-size:16px;margin:18px 0 4px}
+.no-list{color:var(--mut);font-size:14px}
+footer{max-width:1320px;margin:auto;padding:0 max(4vw,16px) 40px;color:var(--mut);font-size:14px}
+footer a{color:inherit}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}#ledger{order:-1;position:static}}
+.nolist>summary{cursor:pointer;font-weight:700;padding:14px 0 6px;min-height:44px}
+@media(prefers-reduced-motion:reduce){.prog i{transition:none}}
+</style>
+</head>
+<body>
+<header>
+ <div>
+  <h1><span lang="ko">우리 집이 놓치고 있는 복지</span><span lang="en">Benefits your household may be missing</span></h1>
+  <p class="sub"><span lang="ko">가구 정보를 넣으면 기초생활보장·기초연금·근로장려금 등 16개 제도의 2026년 기준을 실제로 계산해 받을 수 있는 금액과 근거를 보여줍니다. 입력값은 이 브라우저 밖으로 나가지 않습니다.</span><span lang="en">Enter your household and this applies the 2026 rules of 16 Korean programmes — basic livelihood, Basic Pension, the EITC and more — showing what you could get and why. Nothing you enter leaves this browser.</span></p>
+ </div>
+ <div class="lang" role="group" aria-label="Language"><button id="lk" aria-pressed="true">한국어</button><button id="le" aria-pressed="false">English</button></div>
+</header>
+<main>
+<form id="f" autocomplete="off">
+ <fieldset><legend><span lang="ko">가구원</span><span lang="en">Household members</span></legend>
+  <div id="members"></div>
+  <button type="button" class="btn" id="add"><span lang="ko">+ 가구원 추가</span><span lang="en">+ Add a member</span></button>
+ </fieldset>
+ <fieldset><legend><span lang="ko">사는 곳과 집</span><span lang="en">Where you live</span></legend>
+  <div class="grid">
+   <label><span><span lang="ko">지역</span><span lang="en">Region</span></span><select name="region">
+    <option value="seoul">서울 Seoul</option><option value="gyeonggi">경기 Gyeonggi</option><option value="incheon">인천 Incheon</option>
+    <option value="metro_city">광역시·세종 Metro city / Sejong</option><option value="other">그 외 시·군 Other</option></select></label>
+   <label><span><span lang="ko">주거 형태</span><span lang="en">Housing</span></span><select name="tenure">
+    <option value="monthly_rent">월세 Monthly rent</option><option value="jeonse">전세 Jeonse</option><option value="own">자가 Own home</option><option value="free">무상 거주 Rent-free</option></select></label>
+   <label class="won"><span><span lang="ko">보증금</span><span lang="en">Deposit</span></span><input name="deposit" inputmode="numeric" value="5,000,000"></label>
+   <label class="won"><span><span lang="ko">월세</span><span lang="en">Monthly rent</span></span><input name="monthly_rent" inputmode="numeric" value="350,000"></label>
+   <label><span><span lang="ko">전용면적 (㎡)</span><span lang="en">Floor area (m²)</span></span><input name="home_area_m2" inputmode="decimal" value="33"></label>
+   <label><span><span lang="ko">난방 연료</span><span lang="en">Heating fuel</span></span><select name="heating_fuel">
+    <option value="city_gas">도시가스 City gas</option><option value="district_heating">지역난방 District heating</option><option value="kerosene_lpg">등유·LPG Kerosene/LPG</option><option value="briquette">연탄 Briquettes</option><option value="electric">전기 Electric</option></select></label>
+  </div>
+  <label class="chk"><input type="checkbox" name="rural"><span><span lang="ko">읍·면 지역 (농어촌)</span><span lang="en">Rural town or township (읍·면)</span></span></label>
+  <label class="chk"><input type="checkbox" name="single_parent"><span><span lang="ko">한부모 가족</span><span lang="en">Single-parent family</span></span></label>
+ </fieldset>
+ <fieldset><legend><span lang="ko">재산 (가구 합계)</span><span lang="en">Assets (household total)</span></legend>
+  <div class="grid">
+   <label class="won"><span><span lang="ko">사는 집 (자가 가격 또는 보증금)</span><span lang="en">Home you live in (value or deposit)</span></span><input name="a_housing" inputmode="numeric" value="5,000,000"></label>
+   <label class="won"><span><span lang="ko">그 밖의 토지·건물</span><span lang="en">Other land and buildings</span></span><input name="a_general" inputmode="numeric" value="0"></label>
+   <label class="won"><span><span lang="ko">예금·주식·보험</span><span lang="en">Savings, shares, insurance</span></span><input name="a_financial" inputmode="numeric" value="3,000,000"></label>
+   <label class="won"><span><span lang="ko">자동차 가액</span><span lang="en">Car value</span></span><input name="a_car" inputmode="numeric" value="0"></label>
+   <label class="won"><span><span lang="ko">부채 (대출)</span><span lang="en">Debts (loans)</span></span><input name="a_debt" inputmode="numeric" value="0"></label>
+  </div>
+  <label class="chk"><input type="checkbox" name="car_low_value"><span><span lang="ko">2,000cc 미만이고 10년 이상 됐거나 500만 원 미만인 차</span><span lang="en">Car under 2,000cc and 10+ years old or worth under ₩5M</span></span></label>
+ </fieldset>
+ <fieldset id="youthbox"><legend><span lang="ko">청년 (만 19~34세 본인)</span><span lang="en">Young adults (applicant aged 19–34)</span></legend>
+  <label class="chk"><input type="checkbox" name="lives_with_parents"><span><span lang="ko">부모님과 함께 산다</span><span lang="en">Lives with parents</span></span></label>
+  <div class="grid">
+   <label><span><span lang="ko">부모님 가구원 수 (본인 포함)</span><span lang="en">Parents' household size (incl. you)</span></span><input name="parents_household_size" inputmode="numeric" placeholder="3"></label>
+   <label class="won"><span><span lang="ko">부모님 가구 월소득</span><span lang="en">Parents' household monthly income</span></span><input name="parents_household_income" inputmode="numeric" placeholder="4,000,000"></label>
+  </div>
+ </fieldset>
+</form>
+
+<section id="ledger" aria-live="polite">
+ <div class="key">
+  <small><span lang="ko">아직 받지 않고 있다면, 1년에</span><span lang="en">Not yet claimed, per year</span></small>
+  <div class="big" id="total">—</div>
+  <div class="meta" id="meta"></div>
+ </div>
+ <div class="prog" id="prog"><i></i></div>
+ <p class="status" id="status"><span lang="ko">계산 엔진을 불러오는 중…</span><span lang="en">Loading the rules engine…</span></p>
+ <div id="yes"></div>
+ <div id="maybe"></div>
+ <details class="nolist" id="nohead" hidden><summary><span lang="ko">해당하지 않는 제도</span><span lang="en">Not eligible</span> <span id="nocount"></span></summary>
+ <div id="no"></div></details>
+</section>
+</main>
+<footer>
+ <p><span lang="ko">이 계산기는 오픈소스 파이썬 라이브러리 <b>kbenefits</b>를 브라우저 안에서 그대로 실행합니다 (Pyodide). 결과는 참고용 추정이며, 실제 선정은 주민센터·국민연금공단·국세청이 합니다. 일부 2026년 기준값은 공식 고시와 대조하지 못해 "미확인"으로 표시됩니다. 복지 상담: 보건복지상담센터 129.</span><span lang="en">This calculator runs the open-source Python library <b>kbenefits</b> unchanged inside your browser (Pyodide). Results are screening estimates; decisions are made by the community centre, the National Pension Service and the National Tax Service. Some 2026 values could not be checked against official notices and are marked unverified. Welfare helpline: 129.</span></p>
+</footer>
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let L = 'ko';
+const num = v => +String(v || '').replace(/[^\d.]/g, '') || 0;
+const fmt = n => L === 'ko' ? n.toLocaleString('ko-KR') + '원' : '₩' + n.toLocaleString('en-US');
+const pad = n => String(n).padStart(2, '0');
+const now = new Date();
+const today = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+
+const REL = [['self','본인','You'],['spouse','배우자','Spouse'],['child','자녀','Child'],['parent','부모','Parent'],['other','기타','Other']];
+const INC = [['earned_income','근로소득 (월)','Wages (monthly)'],['business_income','사업소득 (월)','Self-employment (monthly)'],
+  ['public_pension','국민연금 등 (월)','National Pension etc. (monthly)'],['other_income','그 밖의 소득 (월)','Other income (monthly)']];
+let members = [{relation:'self', birth:'1950-03-01', public_pension:300000}];
+let got = new Set();
+try { const s = JSON.parse(localStorage.getItem('kb-calc') || 'null'); if (s) { members = s.members; got = new Set(s.got); } } catch (e) {}
+
+const bi = (ko, en) => `<span lang="ko">${ko}</span><span lang="en">${en}</span>`;
+function memberCard(m, i) {
+  const opts = REL.map(([v, k, e]) => `<option value="${v}"${m.relation === v ? ' selected' : ''}>${k} ${e}</option>`).join('');
+  const inc = INC.map(([k, ko, en], j) => `<label class="won"${j > 0 && !m[k] ? ' data-more' : ''}><span>${bi(ko, en)}</span><input data-k="${k}" inputmode="numeric" value="${m[k] ? Number(m[k]).toLocaleString('en-US') : ''}" placeholder="0"></label>`);
+  return `<div class="member" data-i="${i}">
+   <div class="mhead"><span>${bi('가구원 ' + (i + 1), 'Member ' + (i + 1))}</span>${i ? `<button type="button" class="btn small" data-del="${i}">${bi('삭제', 'Remove')}</button>` : ''}</div>
+   <div class="grid">
+    <label><span>${bi('관계', 'Relation')}</span><select data-k="relation">${opts}</select></label>
+    <label><span>${bi('생년월일', 'Date of birth')}</span><input type="date" data-k="birth" value="${esc(m.birth)}" max="${today}"></label>
+    ${inc[0]}
+   </div>
+   <details class="more"${m.business_income || m.public_pension || m.other_income || m.disability || m.pregnant ? ' open' : ''}><summary>${bi('다른 소득·장애·임신', 'Other income, disability, pregnancy')}</summary>
+    <div class="grid">${inc.slice(1).join('')}
+     <label><span>${bi('장애', 'Disability')}</span><select data-k="disability">
+      <option value="none">없음 None</option><option value="mild"${m.disability === 'mild' ? ' selected' : ''}>심하지 않은 장애 Mild</option><option value="severe"${m.disability === 'severe' ? ' selected' : ''}>심한 장애 Severe</option></select></label>
+    </div>
+    <label class="chk"><input type="checkbox" data-k="pregnant"${m.pregnant ? ' checked' : ''}>${bi('임신 중', 'Pregnant')}</label>
+    <label class="chk"><input type="checkbox" data-k="receives_occupational_pension"${m.receives_occupational_pension ? ' checked' : ''}>${bi('공무원·군인·사학연금 수급', 'Receives a civil-service, military or teachers’ pension')}</label>
+   </details></div>`;
+}
+function drawMembers() { $('#members').innerHTML = members.map(memberCard).join(''); }
+
+function household() {
+  const f = $('#f'), v = n => f.elements[n];
+  const hh = {
+    region: v('region').value, tenure: v('tenure').value, heating_fuel: v('heating_fuel').value,
+    deposit: num(v('deposit').value), monthly_rent: num(v('monthly_rent').value),
+    rural: v('rural').checked, single_parent: v('single_parent').checked,
+    homeowner: v('tenure').value === 'own', lives_with_parents: v('lives_with_parents').checked,
+    assets: {housing: num(v('a_housing').value), general: num(v('a_general').value), financial: num(v('a_financial').value),
+             car: num(v('a_car').value), debt: num(v('a_debt').value), car_low_value: v('car_low_value').checked},
+    members: members.filter(m => m.birth).map((m, i) => {
+      const o = {birth: m.birth, relation: m.relation};
+      for (const [k] of INC) if (m[k]) o[k] = num(m[k]);
+      if (m.disability && m.disability !== 'none') o.disability = m.disability;
+      if (m.pregnant) o.pregnant = true;
+      if (m.receives_occupational_pension) o.receives_occupational_pension = true;
+      return o;
+    }),
+  };
+  const area = num(v('home_area_m2').value); if (area) hh.home_area_m2 = area;
+  const ps = num(v('parents_household_size').value), pi = v('parents_household_income').value.trim();
+  if (ps) hh.parents_household_size = ps;
+  if (pi) hh.parents_household_income = num(pi);
+  // children get birth order by age
+  const kids = hh.members.filter(m => m.relation === 'child').sort((a, b) => a.birth < b.birth ? -1 : 1);
+  kids.forEach((k, i) => k.birth_order = i + 1);
+  return hh;
+}
+
+function amount(r) {
+  const a = [];
+  if (r.monthly) a.push(L === 'ko' ? `월 ${fmt(r.monthly)}` : `${fmt(r.monthly)}/mo`);
+  if (r.annual) a.push(L === 'ko' ? `연 ${fmt(r.annual)}` : `${fmt(r.annual)}/yr`);
+  if (r.once) a.push(L === 'ko' ? `1회 ${fmt(r.once)}` : `${fmt(r.once)} once`);
+  if (r.loan_limit) a.push(L === 'ko' ? `대출 ${fmt(r.loan_limit)}` : `loan ${fmt(r.loan_limit)}`);
+  if (!a.length && r.eligible === true) a.push(L === 'ko' ? '현물·할인 지원' : 'in-kind / discounts');
+  return a.join(' · ');
+}
+function rowHTML(r, max) {
+  const mark = {true: ['p', '✓'], false: ['f', '✗'], null: ['u', '?']};
+  const tag = r.eligible === true ? `<span class="tag ok">${bi('받을 수 있음', 'Eligible')}</span>`
+    : r.eligible === null ? `<span class="tag q">${bi('정보가 더 필요함', 'Needs more information')}</span>` : `<span class="tag no">${bi('해당 없음', 'Not eligible')}</span>`;
+  const checks = r.checks.map(c => { const [cl, s] = mark[c.passed]; return `<li><b class="${cl}">${s}</b><span>${esc(c[L])}</span></li>`; }).join('');
+  const notes = r.notes[L].map(n => `<li><b>·</b><span>${esc(n)}</span></li>`).join('');
+  const w = max ? Math.max(2, Math.round(r.yearly / max * 100)) : 0;
+  const isGot = got.has(r.program);
+  return `<details class="row${isGot ? ' got' : ''}"><summary><span><span class="nm">${esc(r.name[L])}</span><br>${tag}</span><span class="amt">${esc(amount(r))}</span>${r.eligible === true && r.yearly ? `<span class="bar"><i style="width:${w}%"></i></span>` : ''}</summary>
+   <div class="body"><ul>${checks}${notes}</ul>
+   ${r.eligible === true ? `<label class="chk"><input type="checkbox" data-got="${esc(r.program)}"${isGot ? ' checked' : ''}>${bi('이미 받고 있어요', 'I already get this')}</label>` : ''}
+   ${r.eligible !== false ? `<p class="apply">${bi('신청: ', 'Apply: ')}${esc(r.apply[L])}</p>` : ''}
+   ${r.unverified_params.length && r.eligible !== false ? `<p class="warn">${bi('공식 고시와 대조하지 못한 기준값 포함: ', 'Uses values not yet checked against official notices: ')}${esc(r.unverified_params.join(', '))}</p>` : ''}
+   </div></details>`;
+}
+
+let py = null, last = null;
+function render() {
+  if (!last) return;
+  if (last.error) { $('#status').textContent = last.error; return; }
+  const R = last.results;
+  const yes = R.filter(r => r.eligible === true).sort((a, b) => b.yearly - a.yearly || (b.loan_limit - a.loan_limit));
+  const maybe = R.filter(r => r.eligible === null), no = R.filter(r => r.eligible === false);
+  const max = Math.max(1, ...yes.map(r => r.yearly));
+  const missing = yes.filter(r => !got.has(r.program));
+  const total = missing.reduce((s, r) => s + r.yearly, 0);
+  $('#total').textContent = fmt(total);
+  const monthly = missing.reduce((s, r) => s + r.monthly, 0);
+  $('#meta').innerHTML = bi(`${missing.length}개 제도 · 매달 ${fmt(monthly)}${got.size ? ' (이미 받는 제도 제외)' : ''}`,
+    `${missing.length} programmes · ${fmt(monthly)} a month${got.size ? ' (excluding ones you already get)' : ''}`);
+  $('#status').innerHTML = bi(`${last.date} 기준, ${last.rules_year}년 규칙으로 계산했습니다. 줄을 누르면 근거가 보입니다.`,
+    `Calculated for ${last.date} with ${last.rules_year} rules. Tap a line to see the working.`);
+  $('#yes').innerHTML = yes.map(r => rowHTML(r, max)).join('');
+  $('#maybe').innerHTML = maybe.map(r => rowHTML(r, max)).join('');
+  $('#nohead').hidden = !no.length; $('#nocount').textContent = `(${no.length})`;
+  $('#no').innerHTML = no.map(r => rowHTML(r, max)).join('');
+}
+let timer;
+function run() {
+  try { localStorage.setItem('kb-calc', JSON.stringify({members, got: [...got]})); } catch (e) {}
+  const age = (() => { const s = members.find(m => m.relation === 'self'); if (!s || !s.birth) return 0; const b = new Date(s.birth); let a = now.getFullYear() - b.getFullYear(); if (now < new Date(now.getFullYear(), b.getMonth(), b.getDate())) a--; return a; })();
+  $('#youthbox').hidden = !(age >= 19 && age <= 34);
+  if (!py) return;
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    try { last = JSON.parse(py.globals.get('evaluate_json')(JSON.stringify(household()), today)); }
+    catch (e) { last = {error: String(e.message || e).split('\n').slice(-2).join(' ')}; }
+    render();
+  }, 120);
+}
+
+document.addEventListener('input', e => {
+  const t = e.target, card = t.closest('.member');
+  if (card && t.dataset.k) {
+    const m = members[+card.dataset.i];
+    m[t.dataset.k] = t.type === 'checkbox' ? t.checked : t.value;
+    if (t.closest('.won')) { const c = num(t.value); t.value = c ? c.toLocaleString('en-US') : ''; }
+  } else if (t.closest('.won')) { const c = num(t.value); t.value = c ? c.toLocaleString('en-US') : ''; }
+  if (t.dataset.got) { t.checked ? got.add(t.dataset.got) : got.delete(t.dataset.got); render(); }
+  run();
+});
+document.addEventListener('change', e => { if (e.target.closest('.member select, .member input[type=date]')) run(); });
+document.addEventListener('click', e => {
+  const d = e.target.closest('[data-del]');
+  if (d) { members.splice(+d.dataset.del, 1); drawMembers(); run(); }
+});
+$('#add').onclick = () => {
+  const hasSpouse = members.some(m => m.relation === 'spouse');
+  members.push(hasSpouse || members.length > 1 ? {relation: 'child', birth: '2020-01-01'} : {relation: 'spouse', birth: members[0].birth});
+  drawMembers(); run();
+};
+function setLang(l) {
+  L = l; document.documentElement.dataset.l = l; document.documentElement.lang = l;
+  $('#lk').setAttribute('aria-pressed', l === 'ko'); $('#le').setAttribute('aria-pressed', l === 'en');
+  document.title = l === 'ko' ? '놓친 복지 계산기' : 'Missed benefits calculator';
+  render();
+}
+$('#lk').onclick = () => setLang('ko'); $('#le').onclick = () => setLang('en');
+if (!navigator.language.startsWith('ko')) setLang('en');
+
+drawMembers(); run();
+
+const bar = $('#prog i'), step = (p, ko, en) => { bar.style.width = p + '%'; $('#status').innerHTML = bi(ko, en); };
+(async () => {
+  try {
+    step(15, '파이썬 실행 환경을 내려받는 중… (처음 한 번, 약 10MB)', 'Downloading the Python runtime… (first time only, about 10 MB)');
+    const pyodide = await loadPyodide();
+    step(70, '규칙 엔진을 불러오는 중…', 'Loading the rules engine…');
+    const src = await (await fetch('py.json')).json();
+    for (const [path, text] of Object.entries(src.files)) {
+      const dir = '/home/pyodide/' + path.split('/').slice(0, -1).join('/');
+      pyodide.FS.mkdirTree(dir); pyodide.FS.writeFile('/home/pyodide/' + path, text);
+    }
+    pyodide.runPython('import sys; sys.path.insert(0, "/home/pyodide"); from kbenefits.web import evaluate_json');
+    step(100, '', '');
+    $('#prog').hidden = true;
+    py = pyodide; run();
+  } catch (e) {
+    $('#status').innerHTML = bi('계산 엔진을 불러오지 못했습니다. 새로고침해 주세요. ', 'Could not load the rules engine. Please reload. ') + esc(e.message || e);
+  }
+})();
+}
+</script>
+</body>
+</html>

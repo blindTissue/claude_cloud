@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="ko" data-l="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>청년 주거지원 찾기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, direct, for people in their 20s and early 30s renting their first place
+   IDEA an application form with tick boxes, checked off criterion by criterion for each programme
+   PICTURE one card per programme, each criterion ticked or crossed live, with the money you could get stamped on top
+   COLOUR sunny yellow #ffd23f header field, ink, cobalt #2348d8 for pass, red #d9382c for not met
+   TYPE Black Han Sans (bold signage) for headings and figures + Noto Sans KR
+   LAYOUT laptop: inputs left, programme cards right; phone: title, summary bar, cards, inputs */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121316);--paper:light-dark(#f6f6f2,#1c1d21);--ink:light-dark(#16171b,#eeeee9);--mute:light-dark(#5b5d66,#a6a8b1);--rule:light-dark(#e1e1da,#33353b);--ok:light-dark(#2348d8,#8ea6ff);--no:light-dark(#d9382c,#ff7468);--sun:#ffd23f}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+html[data-l=ko] [lang=en],html[data-l=en] [lang=ko]{display:none}
+a{color:var(--ok)}
+h1,h2,h3{font-family:"Black Han Sans","Noto Sans KR",sans-serif;font-weight:400;letter-spacing:-.01em;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(32px,4.6vw,50px)}
+h2{font-size:clamp(25px,3vw,33px);margin-bottom:12px}
+h3{font-size:22px}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--sun);color:#16171b;padding-bottom:28px}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+header p{margin:10px 0 0;max-width:62ch}
+.lang{display:flex;border:2px solid #16171b;border-radius:999px;overflow:hidden}
+.lang button{background:none;border:0;color:#16171b;font:inherit;padding:10px 18px;min-height:44px;cursor:pointer}
+.lang button[aria-pressed=true]{background:#16171b;color:var(--sun);font-weight:700}
+.tool{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(20px,3vw,48px);align-items:start}
+.panel{background:var(--paper);border:1px solid var(--rule);border-radius:8px;padding:clamp(16px,2vw,24px)}
+fieldset{border:0;margin:0 0 14px;padding:0}
+legend{font-weight:700;margin-bottom:6px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+label.f{display:block;font-size:14px;color:var(--mute);margin-bottom:12px}
+label.f>span:first-child{display:block;margin-bottom:4px}
+input[type=number],select{width:100%;font:16px "Noto Sans KR",sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--rule);border-radius:6px;background:var(--bg);color:var(--ink)}
+.unit{position:relative;display:block}.unit input{padding-right:50px}.unit i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mute);font-size:14px}
+.hint{display:block;font-size:13px;color:var(--mute);margin-top:3px}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--ok);outline-offset:2px}
+.sample{font-size:13px;color:var(--mute);margin:0 0 14px}
+.cards{display:grid;gap:16px}
+.card{border:2px solid var(--ink);border-radius:8px;padding:clamp(14px,2vw,20px);background:var(--bg)}
+.card.off{border-color:var(--rule)}
+.ch{display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:baseline}
+.ch strong{font:400 clamp(22px,2.4vw,28px)/1.1 "Black Han Sans",sans-serif;white-space:nowrap}
+.card.on .ch strong{color:var(--ok)}.card.off .ch strong{color:var(--mute)}
+.card>p{margin:4px 0 10px;color:var(--mute);font-size:14px}
+.crit{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:4px 18px}
+.crit li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;font-size:14px;padding:4px 0}
+.crit li::before{content:"✓";display:grid;place-items:center;width:20px;height:20px;border-radius:4px;background:var(--ok);color:var(--bg);font-weight:700;font-size:13px;margin-top:1px}
+.crit li.x::before{content:"✕";background:var(--no)}
+.crit li.q::before{content:"?";background:var(--mute)}
+.alt{background:var(--paper);border-block:1px solid var(--rule)}
+.more{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:16px 28px}
+.more section{border-top:4px solid var(--ink);padding-top:10px}
+.more p{margin:4px 0 0;font-size:15px}
+.mi{width:100%;border-collapse:collapse;font-size:15px;max-width:520px}
+.mi td,.mi th{padding:6px 8px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+.mi th:first-child,.mi td:first-child{text-align:left}
+footer{font-size:13px;color:var(--mute)}
+footer ul{padding-left:18px}
+.btn{font:inherit;font-size:14px;min-height:44px;padding:8px 16px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:6px;cursor:pointer}
+.mbar{display:none}
+@media(max-width:860px){.tool{grid-template-columns:minmax(0,1fr)}.res{order:-1}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.mbar{display:flex;position:sticky;top:0;z-index:5;gap:10px;justify-content:space-between;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--rule);font-weight:700}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div>
+    <h1><span lang="ko">혼자 사는 청년, 받을 수 있는 주거 지원은?</span><span lang="en">Young and renting: which housing support can you get?</span></h1>
+    <p><span lang="ko">나이, 소득, 보증금과 월세를 넣으면 청년월세지원과 청년 버팀목 전세대출의 조건을 하나씩 확인해 드립니다. 부모님 소득도 함께 보는 조건이 있어요.</span><span lang="en">Enter your age, income, deposit and rent to check each condition for youth rent support and the youth jeonse loan, one by one. Some conditions also look at your parents' income.</span></p>
+  </div>
+  <div class="lang" role="group" aria-label="Language"><button id="lk" aria-pressed="true">한국어</button><button id="le" aria-pressed="false">English</button></div>
+</div></header>
+<div class="mbar" id="mbar"></div>
+
+<main class="band"><div class="wrap tool">
+  <form class="panel" id="f" autocomplete="off">
+    <p class="sample"><span lang="ko">예시: 27세 직장인, 월 소득 150만 원, 부모님은 4인 가구 월 550만 원, 보증금 1,000만 원·월세 50만 원 원룸. 직접 바꿔 보세요.</span><span lang="en">Example: 27-year-old earning ₩1.5M a month; parents' 4-person household earns ₩5.5M; studio with ₩10M deposit and ₩500k rent. Change it to your own.</span></p>
+    <fieldset><legend><span lang="ko">나</span><span lang="en">You</span></legend>
+      <div class="row">
+        <label class="f"><span><span lang="ko">만 나이</span><span lang="en">Age</span></span><span class="unit"><input type="number" id="age" min="15" max="45"><i lang="ko">세</i><i lang="en">yrs</i></span></label>
+        <label class="f"><span><span lang="ko">혼인 여부</span><span lang="en">Marital status</span></span><select id="mar"><option value="0">미혼 / Single</option><option value="1">신혼(7년 이내) / Newly married</option></select></label>
+      </div>
+      <div class="row">
+        <label class="f"><span><span lang="ko">내 월 소득 (세전)</span><span lang="en">Your monthly income (pre-tax)</span></span><span class="unit"><input type="number" id="inc" min="0" step="10"><i lang="ko">만원</i><i lang="en">×10k₩</i></span><span class="hint"><span lang="ko">신혼이면 부부 합산</span><span lang="en">Combined if married</span></span></label>
+        <label class="f"><span><span lang="ko">내 재산 (예금·차 등)</span><span lang="en">Your assets (savings, car…)</span></span><span class="unit"><input type="number" id="asset" min="0" step="100"><i lang="ko">만원</i><i lang="en">×10k₩</i></span></label>
+      </div>
+      <div class="row">
+        <label class="f"><span><span lang="ko">부모님과 따로 사나요?</span><span lang="en">Living apart from your parents?</span></span><select id="apart"><option value="1">예 / Yes</option><option value="0">아니오 / No</option></select></label>
+        <label class="f"><span><span lang="ko">집을 가진 적이 있나요? (현재)</span><span lang="en">Do you own a home now?</span></span><select id="home"><option value="0">무주택 / No</option><option value="1">유주택 / Yes</option></select></label>
+      </div>
+    </fieldset>
+    <fieldset><legend><span lang="ko">부모님 (원가구)</span><span lang="en">Parents' household</span></legend>
+      <div class="row">
+        <label class="f"><span><span lang="ko">부모님 가구원 수 (나 포함)</span><span lang="en">People in it (including you)</span></span><select id="psize"><option value="2">2</option><option value="3">3</option><option value="4">4+</option></select></label>
+        <label class="f"><span><span lang="ko">부모님 가구 월 소득 (나 포함)</span><span lang="en">Its monthly income (incl. yours)</span></span><span class="unit"><input type="number" id="pinc" min="0" step="10"><i lang="ko">만원</i><i lang="en">×10k₩</i></span></label>
+      </div>
+    </fieldset>
+    <fieldset><legend><span lang="ko">살 집</span><span lang="en">The place</span></legend>
+      <div class="row">
+        <label class="f"><span><span lang="ko">보증금</span><span lang="en">Deposit</span></span><span class="unit"><input type="number" id="dep" min="0" step="100"><i lang="ko">만원</i><i lang="en">×10k₩</i></span></label>
+        <label class="f"><span><span lang="ko">월세</span><span lang="en">Monthly rent</span></span><span class="unit"><input type="number" id="rent" min="0" step="1"><i lang="ko">만원</i><i lang="en">×10k₩</i></span><span class="hint"><span lang="ko">전세면 0</span><span lang="en">0 for jeonse</span></span></label>
+      </div>
+    </fieldset>
+    <button type="button" class="btn" id="reset"><span lang="ko">예시로 되돌리기</span><span lang="en">Reset to example</span></button>
+  </form>
+  <section class="res cards" id="cards" aria-live="polite"></section>
+</div></main>
+
+<section class="band alt"><div class="wrap">
+  <h2><span lang="ko">함께 알아볼 지원</span><span lang="en">Also worth checking</span></h2>
+  <div class="more">
+    <section><h3><span lang="ko">청년 공공임대</span><span lang="en">Youth public rental</span></h3><p><span lang="ko">행복주택, 청년 매입임대·전세임대는 시세보다 싸게 오래 살 수 있습니다. 모집 공고는 마이홈포털에서 한 번에 볼 수 있습니다:</span><span lang="en">Happy Housing and LH youth purchase or jeonse rentals let you live below market rent for longer. See all calls for applications on My Home portal:</span> <a href="https://www.myhome.go.kr">myhome.go.kr</a></p></section>
+    <section><h3><span lang="ko">지자체 청년 월세</span><span lang="en">City and provincial rent aid</span></h3><p><span lang="ko">서울 등 지자체마다 기준이 다른 별도 청년 월세 사업이 있습니다. 정부 사업에서 떨어져도 지자체 사업은 될 수 있으니 거주지 시·군·구청 공고를 확인하세요.</span><span lang="en">Seoul and other local governments run their own youth rent programmes with different criteria. Missing out on the national scheme doesn't rule these out, so check your city or district's notices.</span></p></section>
+    <section><h3><span lang="ko">계약 전 전세사기 확인</span><span lang="en">Check for jeonse fraud first</span></h3><p><span lang="ko">대출을 받기 전에 집이 안전한지부터 확인하세요. 전세가율, 보증보험 가입 가능성, 경매 시 회수액을 계산해 주는</span><span lang="en">Before you borrow, make sure the home is safe. Use our</span> <a href="https://claude.ai/artifact/5ivowv9Q33z2Uvrfu3d3LE"><span lang="ko">전세 안전 진단</span><span lang="en">Jeonse Safety Check</span></a><span lang="ko">을 써 보세요.</span><span lang="en"> to see the deposit ratio, insurance eligibility and auction recovery.</span></p></section>
+  </div>
+  <h3 style="margin-top:28px"><span lang="ko">2026년 기준 중위소득 (월)</span><span lang="en">2026 standard median income (monthly)</span></h3>
+  <div style="overflow-x:auto"><table class="mi" id="mi"></table></div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p><b><span lang="ko">이 결과는 예상치이며 최종 판정은 담당 기관이 합니다.</span><span lang="en">This is an estimate; the agencies make the final decision.</span></b> <span lang="ko">실제 심사는 소득인정액(소득 + 재산 환산액)으로 하며, 2026년 12월 기준 공개 자료를 정리했습니다. 청년월세지원의 접수 기간과 재산 기준, 월세 상한은 자료마다 달라 복지로 공고로 확인하세요. 입력한 정보는 어디에도 전송되지 않습니다.</span><span lang="en">Real assessments use "recognised income" (income plus converted assets). Compiled from public information as of December 2026. Sources differ on the rent-support application window, asset limit and rent cap, so check the Bokjiro notice. Nothing you enter leaves your browser.</span></p>
+  <ul>
+    <li><span lang="ko">청년월세지원(국토교통부): 만 19~34세 무주택, 부모와 별도 거주, 청년가구 중위소득 60% 이하·원가구 100% 이하, 보증금 5,000만 원·월세 70만 원 이하, 월 최대 20만 원 × 24개월. 신청: 복지로</span><span lang="en">Youth rent support (Ministry of Land): ages 19–34, no home, living apart from parents; youth household ≤60% and parents' household ≤100% of median income; deposit ≤₩50M and rent ≤₩700k; up to ₩200k/month for 24 months. Apply on Bokjiro</span> <a href="https://www.bokjiro.go.kr">bokjiro.go.kr</a></li>
+    <li><span lang="ko">청년 버팀목 전세자금대출(주택도시기금): 만 19~34세 세대주, 연소득 5,000만 원 이하(신혼 7,500만 원), 순자산 3.45억 원 이하, 보증금 3억 원 이하·85㎡ 이하, 한도 1.5억 원 또는 보증금 80%, 금리 연 2%대~3%대. 신청:</span><span lang="en">Youth Beotimmok jeonse loan (Housing and Urban Fund): ages 19–34, household head, income ≤₩50M/yr (₩75M newly-wed), net assets ≤₩345M, deposit ≤₩300M and ≤85㎡; loan up to ₩150M or 80% of deposit, at about 2–3%. Apply:</span> <a href="https://enhuf.molit.go.kr">enhuf.molit.go.kr</a></li>
+    <li><span lang="ko">2026년 기준 중위소득: 보건복지부 고시 제2025-135호</span><span lang="en">2026 standard median income: Ministry of Health and Welfare notice 2025-135</span></li>
+  </ul>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const MI={1:2564238,2:4199292,3:5359036,4:6494738};
+const EX={age:27,mar:'0',inc:150,asset:800,apart:'1',home:'0',psize:'4',pinc:550,dep:1000,rent:50};
+let L='ko',S;
+try{S=JSON.parse(localStorage.getItem('yh-v1'))}catch(e){}
+if(!S||typeof S!=='object')S={...EX};
+try{const l=localStorage.getItem('yh-lang');if(l==='en'||l==='ko')L=l}catch(e){}
+const t=(k,e)=>L==='ko'?k:e;
+const man=v=>L==='ko'?(v>=10000?(Math.floor(v/10000)+'억'+(v%10000?' '+(v%10000).toLocaleString('ko')+'만':'')):Math.round(v).toLocaleString('ko')+'만')+' 원':'₩'+(v>=100?(v/100).toLocaleString('en',{maximumFractionDigits:1})+'M':(v*10).toLocaleString('en')+'k');
+const ids=['age','mar','inc','asset','apart','home','psize','pinc','dep','rent'];
+function load(){ids.forEach(k=>$(k).value=S[k])}
+function card(title,sub,money,crits,extra){
+ const ok=crits.every(c=>c[0]!==false);
+ const d=document.createElement('article');d.className='card '+(ok?'on':'off');
+ const h=document.createElement('div');h.className='ch';const h3=document.createElement('h3');h3.textContent=title;const st=document.createElement('strong');st.textContent=ok?money:t('조건 미충족','Not eligible');h.append(h3,st);
+ const p=document.createElement('p');p.textContent=sub;
+ const ul=document.createElement('ul');ul.className='crit';crits.forEach(c=>{const li=document.createElement('li');if(c[0]===false)li.className='x';else if(c[0]===null)li.className='q';li.textContent=c[1];ul.append(li)});
+ d.append(h,p,ul);if(extra){const e=document.createElement('p');e.style.margin='10px 0 0';e.style.color='var(--ink)';e.textContent=extra;d.append(e)}
+ return [d,ok]}
+function calc(){
+ const n=k=>Math.max(0,+$(k).value||0);
+ S={age:n('age'),mar:$('mar').value,inc:n('inc'),asset:n('asset'),apart:$('apart').value,home:$('home').value,psize:$('psize').value,pinc:n('pinc'),dep:n('dep'),rent:n('rent')};
+ try{localStorage.setItem('yh-v1',JSON.stringify(S))}catch(e){}
+ const own=S.mar==='1'?2:1,lim60=MI[own]*0.6/10000,plim=MI[+S.psize]/10000;
+ const age=S.age>=19&&S.age<=34,nohome=S.home==='0';
+ // rent support
+ const rc=[[age,t(`만 19~34세 (현재 ${S.age}세)`,`Age 19–34 (you: ${S.age})`)],
+  [S.apart==='1',t('부모님과 따로 거주','Living apart from parents')],[nohome,t('무주택','No home owned')],
+  [S.rent>0?true:false,t('월세 계약 (전세는 해당 없음)','A monthly-rent lease (not jeonse)')],
+  [S.inc<=lim60,t(`내 가구 소득 ≤ 중위 60% (${man(Math.floor(lim60))})`,`Your household ≤60% of median (${man(Math.floor(lim60))})`)],
+  [S.pinc<=plim,t(`부모님 가구 소득 ≤ 중위 100% (${man(Math.floor(plim))})`,`Parents' household ≤100% of median (${man(Math.floor(plim))})`)],
+  [S.dep<=5000,t('보증금 5,000만 원 이하','Deposit ≤ ₩50M')],[S.rent<=70,t('월세 70만 원 이하','Rent ≤ ₩700k')],
+  [S.asset<=12200?null:false,t('재산 기준 (약 1.22억 원 이하, 공고 확인)','Asset limit (about ₩122M; check the notice)')]];
+ const sup=Math.min(20,S.rent);
+ const [c1,ok1]=card(t('청년월세지원','Youth rent support'),t('국토교통부 · 복지로에서 신청','Ministry of Land · apply on Bokjiro'),t(`월 ${man(sup)} × 24개월`,`${man(sup)}/mo × 24`),rc,ok1Text());
+ function ok1Text(){return t(`최대 ${man(sup*24)}까지. 실제 낸 월세 범위에서 지원합니다.`,`Up to ${man(sup*24)} in total, within the rent you actually pay.`)}
+ // beotimmok
+ const ylim=S.mar==='1'?7500:5000,dep300=S.dep<=30000;
+ const bc=[[age,t('만 19~34세','Age 19–34')],[nohome,t('무주택 세대주 (예비 포함)','Homeless household head (or soon to be)')],
+  [S.inc*12<=ylim,t(`연소득 ${man(ylim)} 이하 (현재 약 ${man(S.inc*12)})`,`Income ≤ ${man(ylim)}/yr (you: about ${man(S.inc*12)})`)],
+  [S.asset<=34500,t('순자산 3.45억 원 이하','Net assets ≤ ₩345M')],[S.dep>0&&dep300,t('보증금 3억 원 이하','Deposit ≤ ₩300M')],[null,t('전용 85㎡ 이하 주택','Home of 85㎡ or less')]];
+ const loan=Math.min(15000,Math.floor(S.dep*0.8));
+ const [c2,ok2]=card(t('청년 버팀목 전세자금대출','Youth Beotimmok jeonse loan'),t('주택도시기금 · 연 2%대~3%대 저금리','Housing and Urban Fund · about 2–3% interest'),t(`최대 ${man(loan)} 대출`,`Loan up to ${man(loan)}`),bc,S.rent>0?t('월세 계약이어도 보증금 부분에 쓸 수 있는지 은행에 확인하세요.','On a monthly-rent lease, ask the bank whether it can cover the deposit part.'):t('대출 전 집의 전세사기 위험부터 확인하세요.','Check the home for jeonse-fraud risk before you borrow.'));
+ const box=$('cards');box.innerHTML='';box.append(c1,c2);
+ const cnt=[ok1,ok2].filter(Boolean).length;
+ const mb=$('mbar');mb.innerHTML='';const a=document.createElement('span');a.textContent=t('받을 수 있는 지원','Programmes you may get');const b=document.createElement('span');b.style.color='var(--ok)';b.textContent=t(`${cnt}개`,`${cnt}`);mb.append(a,b);
+}
+function table(){const tb=$('mi');tb.innerHTML='';const h=document.createElement('tr');[t('가구원','Household'),t('100%','100%'),t('60%','60%')].forEach(x=>{const th=document.createElement('th');th.textContent=x;h.append(th)});tb.append(h);
+ [1,2,3,4].forEach(k=>{const tr=document.createElement('tr');[t(k+'인','×'+k),Math.round(MI[k]).toLocaleString()+t('원',' ₩'),Math.round(MI[k]*0.6).toLocaleString()+t('원',' ₩')].forEach(x=>{const td=document.createElement('td');td.textContent=x;tr.append(td)});tb.append(tr)})}
+function labels(){document.documentElement.dataset.l=L;document.documentElement.lang=L;$('lk').setAttribute('aria-pressed',L==='ko');$('le').setAttribute('aria-pressed',L==='en');document.title=t('청년 주거지원 찾기','Youth Housing Support')}
+$('f').addEventListener('input',calc);$('f').addEventListener('change',calc);
+$('reset').addEventListener('click',()=>{S={...EX};load();calc()});
+const setL=l=>{L=l;try{localStorage.setItem('yh-lang',l)}catch(e){}labels();calc();table()};
+$('lk').addEventListener('click',()=>setL('ko'));$('le').addEventListener('click',()=>setL('en'));
+load();labels();calc();table();
+}
+</script>
+</body>
+</html>

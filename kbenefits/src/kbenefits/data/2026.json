@@ -1,0 +1,711 @@
+{
+ "_meta": {
+  "year": 2026,
+  "updated": "2026-12-05",
+  "note": "Every leaf has value, source, verified. verified=true means confirmed against an official notice or at least two independent reports. Amounts in won."
+ },
+ "median_income": {
+  "monthly": {
+   "value": {
+    "1": 2564238,
+    "2": 4199292,
+    "3": 5359036,
+    "4": 6494738,
+    "5": 7556719,
+    "6": 8555952,
+    "7": 9515150
+   },
+   "source": "https://benefit.studygov.kr/wiki/benefit-eligibility/",
+   "verified": true,
+   "note": "MOHW notice 2025-135. 5-7 person values from secondary sources that quote the notice; 7-person conflicts across sites (9,515,150 chosen because 32% of it matches the published livelihood line). 8+ adds the 7-minus-6 difference per person."
+  }
+ },
+ "child": {
+  "parent_benefit_age0": {
+   "value": 1000000,
+   "source": "https://jiwonzip.kr/grant/bumogeup-yeo/",
+   "verified": true,
+   "note": "부모급여 만 0세 (0-11 months), unchanged since 2024"
+  },
+  "parent_benefit_age1": {
+   "value": 500000,
+   "source": "https://jiwonzip.kr/grant/bumogeup-yeo/",
+   "verified": true,
+   "note": "부모급여 만 1세 (12-23 months)"
+  },
+  "child_allowance": {
+   "value": 100000,
+   "source": "https://pflow.keywordegg.com/welfare/child-allowance",
+   "verified": true,
+   "note": "아동수당 per month"
+  },
+  "child_allowance_max_months": {
+   "value": 107,
+   "source": "https://pflow.keywordegg.com/welfare/child-allowance",
+   "verified": true,
+   "note": "2026: under age 9 = 0-107 months"
+  },
+  "child_allowance_topup_non_capital": {
+   "value": 5000,
+   "source": "https://pflow.keywordegg.com/welfare/child-allowance",
+   "verified": false,
+   "note": "regional top-up outside the capital area, single source"
+  },
+  "child_allowance_topup_decline_area": {
+   "value": 10000,
+   "source": "https://pflow.keywordegg.com/welfare/child-allowance",
+   "verified": false,
+   "note": "population-decline area top-up (20,000 in specially designated areas), single source"
+  },
+  "first_meeting_first": {
+   "value": 2000000,
+   "source": "https://jiwon100.co.kr/cheosman-iyongkwon-2026/",
+   "verified": true,
+   "note": "첫만남이용권 first child"
+  },
+  "first_meeting_later": {
+   "value": 3000000,
+   "source": "https://jiwon100.co.kr/cheosman-iyongkwon-2026/",
+   "verified": true,
+   "note": "second and later children, born 2024+"
+  },
+  "apply_within_days": {
+   "value": 60,
+   "source": "https://www.make2t.kr/2026/08/parental-benefit-payment-application.html",
+   "verified": true,
+   "note": "apply within 60 days of birth for payment from the birth month"
+  }
+ },
+ "energy_voucher": {
+  "annual_by_size": {
+   "value": {
+    "1": 295200,
+    "2": 407500,
+    "3": 532700,
+    "4": 701300
+   },
+   "source": "https://www.donbase.com/posts/energy-voucher-2026",
+   "verified": true,
+   "note": "annual total (summer + winter); also on energyv.or.kr"
+  },
+  "summer_only_by_size": {
+   "value": {
+    "1": 40700,
+    "2": 58800,
+    "3": 75800
+   },
+   "source": "http://www.refundnote.com/blog/energy-voucher-2026/",
+   "verified": false,
+   "note": "summer-only amount for households receiving briquette coupons or emergency winter fuel aid; 4+ not found"
+  },
+  "kerosene_lpg_extra": {
+   "value": 147000,
+   "source": "https://www.fnnews.com/news/202611101052137501",
+   "verified": true,
+   "note": "2026-27 winter top-up for kerosene/LPG households, loaded from 9 Dec 2026"
+  },
+  "apply_deadline": {
+   "value": "2026-12-31",
+   "source": "https://www.energyv.or.kr/",
+   "verified": true,
+   "note": "applications 15 Jun - 31 Dec 2026"
+  },
+  "young_child_age_under": {
+   "value": 7,
+   "source": "https://www.energyv.or.kr/",
+   "verified": false,
+   "note": "영유아 means under 7 (만 7세 미만); confirm against the 2026 guideline"
+  }
+ },
+ "youth_rent": {
+  "age_min": {
+   "value": 19,
+   "source": "https://grantinfo.co.kr/youth-rent-support-2026-guide/",
+   "verified": true
+  },
+  "age_max": {
+   "value": 34,
+   "source": "https://grantinfo.co.kr/youth-rent-support-2026-guide/",
+   "verified": true
+  },
+  "own_household_pct": {
+   "value": 0.6,
+   "source": "https://whys.co.kr/2026%EB%85%84-%EA%B5%AD%ED%86%A0%EB%B6%80-%EC%B2%AD%EB%85%84%EC%9B%94%EC%84%B8%EC%A7%80%EC%9B%90-%EC%99%84%EB%B2%BD-%EC%A0%95%EB%A6%AC/",
+   "verified": true,
+   "note": "youth household income <= 60% of median"
+  },
+  "parents_household_pct": {
+   "value": 1.0,
+   "source": "https://whys.co.kr/2026%EB%85%84-%EA%B5%AD%ED%86%A0%EB%B6%80-%EC%B2%AD%EB%85%84%EC%9B%94%EC%84%B8%EC%A7%80%EC%9B%90-%EC%99%84%EB%B2%BD-%EC%A0%95%EB%A6%AC/",
+   "verified": true,
+   "note": "원가구 income <= 100% of median"
+  },
+  "max_deposit": {
+   "value": 50000000,
+   "source": "https://grantinfo.co.kr/youth-rent-support-2026-guide/",
+   "verified": true
+  },
+  "max_rent": {
+   "value": 700000,
+   "source": "https://grantinfo.co.kr/youth-rent-support-2026-guide/",
+   "verified": false,
+   "note": "most sources say 700,000; one says 600,000"
+  },
+  "max_assets": {
+   "value": 122000000,
+   "source": "https://grantinfo.co.kr/youth-rent-support-2026-guide/",
+   "verified": false,
+   "note": "youth household assets; sources conflict"
+  },
+  "monthly_support": {
+   "value": 200000,
+   "source": "https://grantinfo.co.kr/youth-rent-support-2026-guide/",
+   "verified": true
+  },
+  "months": {
+   "value": 24,
+   "source": "https://grantinfo.co.kr/youth-rent-support-2026-guide/",
+   "verified": true
+  }
+ },
+ "youth_jeonse_loan": {
+  "age_min": {
+   "value": 19,
+   "source": "https://groupby.kr/blog/2025%EB%85%84-%EC%A0%84%EC%84%B8%EB%8C%80%EC%B6%9C-%EC%B2%AD%EB%85%84%EB%B2%84%ED%8C%80%EB%AA%A9%EC%A0%84%EC%84%B8%EB%8C%80%EC%B6%9C-%EC%99%84%EB%B2%BD-%EA%B0%80%EC%9D%B4%EB%93%9C",
+   "verified": true
+  },
+  "age_max": {
+   "value": 34,
+   "source": "https://groupby.kr/blog/2025%EB%85%84-%EC%A0%84%EC%84%B8%EB%8C%80%EC%B6%9C-%EC%B2%AD%EB%85%84%EB%B2%84%ED%8C%80%EB%AA%A9%EC%A0%84%EC%84%B8%EB%8C%80%EC%B6%9C-%EC%99%84%EB%B2%BD-%EA%B0%80%EC%9D%B4%EB%93%9C",
+   "verified": true
+  },
+  "max_income_annual": {
+   "value": 50000000,
+   "source": "https://groupby.kr/blog/2025%EB%85%84-%EC%A0%84%EC%84%B8%EB%8C%80%EC%B6%9C-%EC%B2%AD%EB%85%84%EB%B2%84%ED%8C%80%EB%AA%A9%EC%A0%84%EC%84%B8%EB%8C%80%EC%B6%9C-%EC%99%84%EB%B2%BD-%EA%B0%80%EC%9D%B4%EB%93%9C",
+   "verified": true
+  },
+  "max_income_annual_newlywed": {
+   "value": 75000000,
+   "source": "https://groupby.kr/blog/2025%EB%85%84-%EC%A0%84%EC%84%B8%EB%8C%80%EC%B6%9C-%EC%B2%AD%EB%85%84%EB%B2%84%ED%8C%80%EB%AA%A9%EC%A0%84%EC%84%B8%EB%8C%80%EC%B6%9C-%EC%99%84%EB%B2%BD-%EA%B0%80%EC%9D%B4%EB%93%9C",
+   "verified": false,
+   "note": "single source"
+  },
+  "max_net_assets": {
+   "value": 345000000,
+   "source": "https://groupby.kr/blog/2025%EB%85%84-%EC%A0%84%EC%84%B8%EB%8C%80%EC%B6%9C-%EC%B2%AD%EB%85%84%EB%B2%84%ED%8C%80%EB%AA%A9%EC%A0%84%EC%84%B8%EB%8C%80%EC%B6%9C-%EC%99%84%EB%B2%BD-%EA%B0%80%EC%9D%B4%EB%93%9C",
+   "verified": false,
+   "note": "single source"
+  },
+  "max_deposit": {
+   "value": 300000000,
+   "source": "https://groupby.kr/blog/2025%EB%85%84-%EC%A0%84%EC%84%B8%EB%8C%80%EC%B6%9C-%EC%B2%AD%EB%85%84%EB%B2%84%ED%8C%80%EB%AA%A9%EC%A0%84%EC%84%B8%EB%8C%80%EC%B6%9C-%EC%99%84%EB%B2%BD-%EA%B0%80%EC%9D%B4%EB%93%9C",
+   "verified": true
+  },
+  "max_area_m2": {
+   "value": 85,
+   "source": "https://groupby.kr/blog/2025%EB%85%84-%EC%A0%84%EC%84%B8%EB%8C%80%EC%B6%9C-%EC%B2%AD%EB%85%84%EB%B2%84%ED%8C%80%EB%AA%A9%EC%A0%84%EC%84%B8%EB%8C%80%EC%B6%9C-%EC%99%84%EB%B2%BD-%EA%B0%80%EC%9D%B4%EB%93%9C",
+   "verified": true
+  },
+  "max_loan": {
+   "value": 150000000,
+   "source": "https://groupby.kr/blog/2025%EB%85%84-%EC%A0%84%EC%84%B8%EB%8C%80%EC%B6%9C-%EC%B2%AD%EB%85%84%EB%B2%84%ED%8C%80%EB%AA%A9%EC%A0%84%EC%84%B8%EB%8C%80%EC%B6%9C-%EC%99%84%EB%B2%BD-%EA%B0%80%EC%9D%B4%EB%93%9C",
+   "verified": true,
+   "note": "for contracts after 27 Jun 2025"
+  },
+  "loan_to_deposit": {
+   "value": 0.8,
+   "source": "https://groupby.kr/blog/2025%EB%85%84-%EC%A0%84%EC%84%B8%EB%8C%80%EC%B6%9C-%EC%B2%AD%EB%85%84%EB%B2%84%ED%8C%80%EB%AA%A9%EC%A0%84%EC%84%B8%EB%8C%80%EC%B6%9C-%EC%99%84%EB%B2%BD-%EA%B0%80%EC%9D%B4%EB%93%9C",
+   "verified": true
+  }
+ },
+ "basic_pension": {
+  "standard_amount": {
+   "value": 349700,
+   "source": "https://www.donbase.com/posts/basic-pension-2026",
+   "verified": true,
+   "note": "2025 342,510 x 1.021 CPI; many sources agree"
+  },
+  "couple_reduction": {
+   "value": 0.2,
+   "source": "https://policy.ambitstock.com/posts/basic-pension-selection-amount-2026/",
+   "verified": true,
+   "note": "each spouse cut 20% when both receive"
+  },
+  "threshold_single": {
+   "value": 2470000,
+   "source": "https://www.mohw.go.kr/board.es?act=view&bid=0027&list_no=1488478&mid=a10503010100&nPage=1&tag=",
+   "verified": true,
+   "note": "MOHW press release: single 247만"
+  },
+  "threshold_couple": {
+   "value": 3952000,
+   "source": "https://www.mohw.go.kr/board.es?act=view&bid=0027&list_no=1488478&mid=a10503010100&nPage=1&tag=",
+   "verified": true,
+   "note": "1.6 x single"
+  },
+  "min_age": {
+   "value": 65,
+   "source": "https://www.mohw.go.kr/board.es?act=view&bid=0027&list_no=1488478&mid=a10503010100&nPage=1&tag=",
+   "verified": true,
+   "note": ""
+  },
+  "earned_deduction": {
+   "value": 1160000,
+   "source": "https://www.make2t.kr/2026/09/basic-pension-income-calculation-2026_0183756014.html",
+   "verified": true,
+   "note": "monthly basic deduction for earned income; MOHW notice as quoted"
+  },
+  "earned_rate_counted": {
+   "value": 0.7,
+   "source": "https://www.make2t.kr/2026/09/basic-pension-income-calculation-2026_0183756014.html",
+   "verified": true,
+   "note": "(earned - deduction) x 0.7"
+  },
+  "basic_property_deduction": {
+   "value": {
+    "metro": 135000000,
+    "city": 85000000,
+    "rural": 72500000
+   },
+   "source": "https://www.make2t.kr/2026/09/basic-pnsion-income-calculation-2026.html",
+   "verified": true,
+   "note": "대도시 / 중소도시 / 농어촌"
+  },
+  "financial_deduction": {
+   "value": 20000000,
+   "source": "https://www.make2t.kr/2026/09/basic-pension-income-calculation-2026_0183756014.html",
+   "verified": true,
+   "note": ""
+  },
+  "property_rate_annual": {
+   "value": 0.04,
+   "source": "https://www.make2t.kr/2026/09/basic-pension-income-calculation-2026_0183756014.html",
+   "verified": true,
+   "note": ""
+  },
+  "floor_rate": {
+   "value": 0.1,
+   "source": "https://wikidocs.net/blog/@Insight_Lab/34411/",
+   "verified": false,
+   "note": "minimum benefit after income-reversal cut = 10% of standard amount"
+  }
+ },
+ "disability_pension": {
+  "basic_benefit": {
+   "value": 349700,
+   "source": "https://jiwon100.co.kr/disability-pension-2026/",
+   "verified": true,
+   "note": "same as Basic Pension standard amount"
+  },
+  "max_with_additional": {
+   "value": 439700,
+   "source": "https://jiwon100.co.kr/disability-pension-2026/",
+   "verified": false,
+   "note": "basic + additional benefit maximum"
+  },
+  "threshold_single": {
+   "value": 1400000,
+   "source": "https://www.chungnam.go.kr/welfare/main/contents.do?menuNo=2100083",
+   "verified": true,
+   "note": "Chungnam province page"
+  },
+  "threshold_couple": {
+   "value": 2240000,
+   "source": "https://www.chungnam.go.kr/welfare/main/contents.do?menuNo=2100083",
+   "verified": true,
+   "note": ""
+  },
+  "min_age": {
+   "value": 18,
+   "source": "https://jiwon100.co.kr/disability-pension-2026/",
+   "verified": true,
+   "note": ""
+  }
+ },
+ "single_parent": {
+  "threshold_pct": {
+   "value": 0.65,
+   "source": "https://brunch.co.kr/@@gfMS/101",
+   "verified": true,
+   "note": "raised from 63% (2025)"
+  },
+  "child_allowance": {
+   "value": 230000,
+   "source": "https://www.korea.kr/news/policyNewsView.do?newsId=148957252",
+   "verified": true,
+   "note": "per child under 18"
+  },
+  "child_age_max": {
+   "value": 17,
+   "source": "https://www.korea.kr/news/policyNewsView.do?newsId=148957252",
+   "verified": true,
+   "note": "under 18"
+  },
+  "teen_parent_age_max": {
+   "value": 24,
+   "source": "https://www.incheon.go.kr/welfare/WE020503",
+   "verified": false,
+   "note": ""
+  },
+  "teen_allowance_child_0_1": {
+   "value": 400000,
+   "source": "https://www.incheon.go.kr/welfare/WE020503",
+   "verified": false,
+   "note": ""
+  },
+  "teen_allowance_child_2plus": {
+   "value": 370000,
+   "source": "https://www.incheon.go.kr/welfare/WE020503",
+   "verified": false,
+   "note": ""
+  },
+  "additional_allowance": {
+   "value": null,
+   "source": "https://www.korea.kr/news/policyNewsView.do?newsId=148957252",
+   "verified": false,
+   "note": "sources conflict: +10만 vs +5만"
+  }
+ },
+ "eitc": {
+  "_note": "Credits paid in 2026 for 2025 income; unchanged for 2026 income (paid 2027). A reform for 2027 income passed 2026-12-02.",
+  "single": {
+   "value": {
+    "cap": 22000000,
+    "max": 1650000,
+    "in_end": 4000000,
+    "flat_end": 9000000
+   },
+   "source": "https://jiwonzip.kr/grant/geunrojangryeo/jigeupaek/",
+   "verified": true,
+   "note": "phase-in to 400만, flat to 900만, phase-out to 2,200만"
+  },
+  "single_earner": {
+   "value": {
+    "cap": 32000000,
+    "max": 2850000,
+    "in_end": 7000000,
+    "flat_end": 14000000
+   },
+   "source": "https://jiwonzip.kr/grant/geunrojangryeo/jigeupaek/",
+   "verified": true,
+   "note": ""
+  },
+  "dual_earner": {
+   "value": {
+    "cap": 44000000,
+    "max": 3300000,
+    "in_end": 8000000,
+    "flat_end": 17000000
+   },
+   "source": "https://awoo.or.kr/calculators/eitc/",
+   "verified": true,
+   "note": ""
+  },
+  "spouse_earning_threshold": {
+   "value": 3000000,
+   "source": "https://jiwonzip.kr/grant/geunrojangryeo/jigeupaek/",
+   "verified": false,
+   "note": "spouse earning under 300만/yr makes a single-earner household (rule from 조특법; not re-verified)"
+  },
+  "asset_cap": {
+   "value": 240000000,
+   "source": "https://app-q.3o3.co.kr/",
+   "verified": true,
+   "note": "gross household assets, debt not deducted"
+  },
+  "asset_half_from": {
+   "value": 170000000,
+   "source": "https://app-q.3o3.co.kr/",
+   "verified": true,
+   "note": ""
+  },
+  "ctc_max_per_child": {
+   "value": 1000000,
+   "source": "https://grantinfo.co.kr/child-tax-credit-2026-guide/",
+   "verified": true,
+   "note": ""
+  },
+  "ctc_min_per_child": {
+   "value": 500000,
+   "source": "https://grantinfo.co.kr/child-tax-credit-2026-guide/",
+   "verified": true,
+   "note": ""
+  },
+  "ctc_cap": {
+   "value": 70000000,
+   "source": "https://grantinfo.co.kr/child-tax-credit-2026-guide/",
+   "verified": true,
+   "note": ""
+  },
+  "ctc_flat_end": {
+   "value": {
+    "single_earner": 21000000,
+    "dual_earner": 25000000
+   },
+   "source": "https://grantinfo.co.kr/child-tax-credit-2026-guide/",
+   "verified": false,
+   "note": "single-earner slope derived"
+  },
+  "ctc_child_age_max": {
+   "value": 17,
+   "source": "https://grantinfo.co.kr/child-tax-credit-2026-guide/",
+   "verified": true,
+   "note": "under 18"
+  }
+ },
+ "nbls": {
+  "_note": "2026 NBLS parameters. Official .go.kr notices could not be fetched from the build environment; values come from local-government pages and secondary sources that quote MOHW/MOLIT/MOE notices.",
+  "earned_deduction_rate": {
+   "value": 0.3,
+   "source": "https://www.haeundae.go.kr/board/view.do?boardId=BBS_0000038&paging=ok&startPage=3&dataSid=3159667",
+   "verified": true,
+   "note": "30% of earned and business income (2026 사업안내 pp.106-107)"
+  },
+  "youth_deduction_flat": {
+   "value": 600000,
+   "source": "https://m.news.nate.com/view/20260101n10135",
+   "verified": true,
+   "note": "Raised from 400k in 2026; then 30% of the remainder"
+  },
+  "youth_deduction_age_max": {
+   "value": 34,
+   "source": "https://m.news.nate.com/view/20260101n10135",
+   "verified": true,
+   "note": "Widened from 29 to 34 in 2026"
+  },
+  "elder_disabled_deduction_flat": {
+   "value": 200000,
+   "source": "https://www.haeundae.go.kr/board/view.do?boardId=BBS_0000038&paging=ok&startPage=3&dataSid=3159667",
+   "verified": false,
+   "note": "Aged 65+ or registered disabled: 200k first, then 30% of the remainder"
+  },
+  "basic_asset_deduction": {
+   "livelihood": {
+    "seoul": {
+     "value": 99000000,
+     "source": "https://dangdanghae.kr/guides/basic-livelihood-property/",
+     "verified": false,
+     "note": "MOHW notice 2025-204 별표3 as quoted by secondary sources"
+    },
+    "gyeonggi": {
+     "value": 80000000,
+     "source": "https://dangdanghae.kr/guides/basic-livelihood-property/",
+     "verified": false,
+     "note": "MOHW notice 2025-204 별표3 as quoted by secondary sources"
+    },
+    "metro": {
+     "value": 77000000,
+     "source": "https://dangdanghae.kr/guides/basic-livelihood-property/",
+     "verified": false,
+     "note": "MOHW notice 2025-204 별표3 as quoted by secondary sources"
+    },
+    "other": {
+     "value": 53000000,
+     "source": "https://dangdanghae.kr/guides/basic-livelihood-property/",
+     "verified": false,
+     "note": "MOHW notice 2025-204 별표3 as quoted by secondary sources"
+    }
+   },
+   "housing": {
+    "seoul": {
+     "value": 99000000,
+     "source": "https://dangdanghae.kr/guides/basic-livelihood-property/",
+     "verified": false,
+     "note": "Assumed equal to the livelihood table; a separate 주거·교육 table may exist"
+    },
+    "gyeonggi": {
+     "value": 80000000,
+     "source": "https://dangdanghae.kr/guides/basic-livelihood-property/",
+     "verified": false,
+     "note": "Assumed equal to the livelihood table; a separate 주거·교육 table may exist"
+    },
+    "metro": {
+     "value": 77000000,
+     "source": "https://dangdanghae.kr/guides/basic-livelihood-property/",
+     "verified": false,
+     "note": "Assumed equal to the livelihood table; a separate 주거·교육 table may exist"
+    },
+    "other": {
+     "value": 53000000,
+     "source": "https://dangdanghae.kr/guides/basic-livelihood-property/",
+     "verified": false,
+     "note": "Assumed equal to the livelihood table; a separate 주거·교육 table may exist"
+    }
+   }
+  },
+  "housing_asset_cap": {
+   "seoul": {
+    "value": 172000000,
+    "source": "https://www.gwanak.go.kr/site/gwanak/04/10403010100002016051204.jsp",
+    "verified": false,
+    "note": "Residential property above the cap counts as general property"
+   },
+   "gyeonggi": {
+    "value": 151000000,
+    "source": "https://www.gwanak.go.kr/site/gwanak/04/10403010100002016051204.jsp",
+    "verified": false,
+    "note": "Residential property above the cap counts as general property"
+   },
+   "metro": {
+    "value": 146000000,
+    "source": "https://www.gwanak.go.kr/site/gwanak/04/10403010100002016051204.jsp",
+    "verified": false,
+    "note": "Residential property above the cap counts as general property"
+   },
+   "other": {
+    "value": 112000000,
+    "source": "https://www.gwanak.go.kr/site/gwanak/04/10403010100002016051204.jsp",
+    "verified": false,
+    "note": "Residential property above the cap counts as general property"
+   }
+  },
+  "financial_deduction": {
+   "value": 5000000,
+   "source": "https://glasswallet.com/calculate/basic-livelihood/income-calculation",
+   "verified": false,
+   "note": "생활준비금"
+  },
+  "rate_housing": {
+   "value": 0.0104,
+   "source": "https://www.easylaw.go.kr/CSA/template/hwp/csm/1533/2-2-3-10/parsed/content.view.html",
+   "verified": true,
+   "note": "Monthly"
+  },
+  "rate_general": {
+   "value": 0.0417,
+   "source": "https://www.easylaw.go.kr/CSA/template/hwp/csm/1533/2-2-3-10/parsed/content.view.html",
+   "verified": true,
+   "note": "Monthly"
+  },
+  "rate_financial": {
+   "value": 0.0626,
+   "source": "https://glasswallet.com/calculate/basic-livelihood/income-calculation",
+   "verified": true,
+   "note": "Monthly"
+  },
+  "rate_car": {
+   "value": 1.0,
+   "source": "https://glasswallet.com/calculate/basic-livelihood/income-calculation",
+   "verified": true,
+   "note": "100% a month for an ordinary car; old, small and disability cars use the general rate (not modelled)"
+  },
+  "threshold_pct": {
+   "livelihood": {
+    "value": 0.32,
+    "source": "https://benefit.studygov.kr/blog/2026-median-income/",
+    "verified": true,
+    "note": ""
+   },
+   "medical": {
+    "value": 0.4,
+    "source": "https://policy.ambitstock.com/posts/medical-aid-median-40-2026/",
+    "verified": true,
+    "note": ""
+   },
+   "housing": {
+    "value": 0.48,
+    "source": "https://news.seoul.go.kr/welfare/archives/576567",
+    "verified": true,
+    "note": ""
+   },
+   "education": {
+    "value": 0.5,
+    "source": "https://www.etoday.co.kr/news/view/2560826",
+    "verified": true,
+    "note": ""
+   },
+   "near_poor": {
+    "value": 0.5,
+    "source": "https://www.law.go.kr/법령/국민기초생활보장법",
+    "verified": true,
+    "note": "차상위: below 50% of median and not receiving livelihood or medical benefit"
+   }
+  },
+  "housing_standard_rent": {
+   "1": {
+    "value": {
+     "1": 369000,
+     "2": 414000,
+     "3": 492000,
+     "4": 571000,
+     "5": 591000,
+     "6": 699000
+    },
+    "source": "https://jiwonzip.kr/grant/jugeogeupyeo/gijun-imdaeryo/",
+    "verified": true,
+    "note": "MOLIT notice 2025-506; 7+ persons use the 6-person figure here (officially about +10%)"
+   },
+   "2": {
+    "value": {
+     "1": 300000,
+     "2": 335000,
+     "3": 401000,
+     "4": 463000,
+     "5": 479000,
+     "6": 568000
+    },
+    "source": "https://jiwonzip.kr/grant/jugeogeupyeo/gijun-imdaeryo/",
+    "verified": true,
+    "note": "MOLIT notice 2025-506; 7+ persons use the 6-person figure here (officially about +10%)"
+   },
+   "3": {
+    "value": {
+     "1": 247000,
+     "2": 275000,
+     "3": 327000,
+     "4": 381000,
+     "5": 394000,
+     "6": 463000
+    },
+    "source": "https://jiwonzip.kr/grant/jugeogeupyeo/gijun-imdaeryo/",
+    "verified": true,
+    "note": "MOLIT notice 2025-506; 7+ persons use the 6-person figure here (officially about +10%)"
+   },
+   "4": {
+    "value": {
+     "1": 212000,
+     "2": 238000,
+     "3": 283000,
+     "4": 329000,
+     "5": 340000,
+     "6": 402000
+    },
+    "source": "https://jiwonzip.kr/grant/jugeogeupyeo/gijun-imdaeryo/",
+    "verified": true,
+    "note": "MOLIT notice 2025-506; 7+ persons use the 6-person figure here (officially about +10%)"
+   }
+  },
+  "deposit_to_rent_rate": {
+   "value": 0.003333,
+   "source": "",
+   "verified": false,
+   "note": "Monthly rent equivalent of a deposit; rate not confirmed for 2026"
+  },
+  "housing_self_burden_rate": {
+   "value": 0.3,
+   "source": "https://www.law.go.kr/법령/주거급여법",
+   "verified": false,
+   "note": "Rent support is cut by 30% of recognised income above the livelihood line"
+  },
+  "education_annual": {
+   "elementary": {
+    "value": 502000,
+    "source": "https://www.etoday.co.kr/news/view/2560826",
+    "verified": true,
+    "note": "교육활동지원비, paid yearly as a voucher"
+   },
+   "middle": {
+    "value": 699000,
+    "source": "https://www.etoday.co.kr/news/view/2560826",
+    "verified": true,
+    "note": "교육활동지원비, paid yearly as a voucher"
+   },
+   "high": {
+    "value": 860000,
+    "source": "https://www.etoday.co.kr/news/view/2560826",
+    "verified": true,
+    "note": "교육활동지원비, paid yearly as a voucher"
+   }
+  }
+ }
+}

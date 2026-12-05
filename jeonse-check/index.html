@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="ko" data-l="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>전세 안전 진단</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@700;900&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a money tool for a tense, high-stakes decision; calm, exact, official
+   IDEA a Korean property registry extract (등기부등본) on white paper, judged with a red seal stamp (도장)
+   PICTURE the house as a vessel: its market value is the height, debts and your deposit stack inside it, the auction line shows what is really recoverable
+   COLOUR paper white, registry ink, seal red #c8231b for danger, amber for caution, deep registry blue #1f3f8f for safe
+   TYPE Noto Serif KR (official document headings) + IBM Plex Sans KR
+   LAYOUT laptop: inputs left, live vessel + verdict right (sticky); phone: title, verdict bar sticky, vessel, inputs */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--paper:light-dark(#f6f5f1,#1b1e23);--ink:light-dark(#16181d,#eceae4);--mute:light-dark(#5b5f68,#a3a7b0);--rule:light-dark(#d9d6cd,#33373f);--red:light-dark(#c8231b,#ff6a5c);--amb:light-dark(#b27300,#f2b84b);--blu:light-dark(#1f3f8f,#8fb0ff);--debt:light-dark(#8a8d95,#6c7079);--ten:light-dark(#b9bcc3,#4b4f57);--head:light-dark(#16181d,#0b0c0e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR",system-ui,sans-serif;overflow-x:clip}
+html[data-l=ko] [lang=en],html[data-l=en] [lang=ko]{display:none}
+a{color:var(--blu)}
+h1,h2,h3{font-family:"Noto Serif KR",serif;letter-spacing:-.02em;line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px);font-weight:900}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
+h3{font-size:18px}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--head);color:#f4f2ec;padding-bottom:28px}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+header p{margin:10px 0 0;max-width:62ch;color:#c9c6bd}
+.lang{display:flex;border:1px solid #555;border-radius:999px;overflow:hidden}
+.lang button{background:none;border:0;color:#f4f2ec;font:inherit;padding:10px 18px;min-height:44px;cursor:pointer}
+.lang button[aria-pressed=true]{background:#f4f2ec;color:#16181d;font-weight:700}
+.tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,3vw,48px);align-items:start}
+.panel{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:clamp(16px,2vw,24px)}
+fieldset{border:0;margin:0 0 18px;padding:0}
+legend{font-weight:700;margin-bottom:6px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+label.f{display:block;font-size:14px;color:var(--mute);margin-bottom:12px}
+label.f span.l{display:block;margin-bottom:4px}
+input[type=number],select{width:100%;font:16px "IBM Plex Sans KR",sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.unit{position:relative}.unit input{padding-right:52px}.unit i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mute);font-size:14px}
+.hint{font-size:13px;color:var(--mute);margin-top:3px}
+input:focus-visible,select:focus-visible,button:focus-visible,.flag input:focus-visible+span{outline:3px solid var(--blu);outline-offset:2px}
+input[type=range]{width:100%;accent-color:var(--ink);min-height:44px}
+.sample{font-size:13px;color:var(--mute);margin:0 0 14px}
+.res{position:sticky;top:16px}
+.verdict{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center;margin-bottom:18px}
+.seal{width:104px;height:104px;border-radius:50%;border:4px solid currentColor;display:grid;place-items:center;text-align:center;font:900 22px/1.1 "Noto Serif KR",serif;transform:rotate(-8deg);box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 5px currentColor;transition:transform .35s}
+.seal.pop{transform:rotate(-8deg) scale(1.08)}
+@media(prefers-reduced-motion:reduce){.seal{transition:none}}
+.lv0{color:var(--blu)}.lv1{color:var(--amb)}.lv2,.lv3{color:var(--red)}
+.verdict p{margin:4px 0 0;color:var(--ink)}
+.vessel{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:end}
+.vbox{position:relative;height:330px;border-bottom:2px solid var(--ink)}
+.house{position:absolute;left:84px;right:8px;bottom:0;border:2px solid var(--ink);border-bottom:0;display:flex;flex-direction:column-reverse;overflow:visible}
+.house::before{content:"";position:absolute;left:-2px;right:-2px;top:-38px;height:38px;background:var(--ink);clip-path:polygon(50% 0,100% 100%,0 100%)}
+.house::after{content:"";position:absolute;left:0;right:0;top:-34px;height:34px;background:var(--bg);clip-path:polygon(50% 8%,96% 100%,4% 100%)}
+.seg{width:100%;transition:height .3s}
+.seg.d{background:repeating-linear-gradient(135deg,var(--debt) 0 6px,color-mix(in srgb,var(--debt) 70%,var(--bg)) 6px 9px)}
+.seg.t{background:var(--ten)}
+.seg.m{background:currentColor}
+.line{position:absolute;left:0;right:0;border-top:1px dashed var(--mute);font-size:13px;color:var(--mute)}
+.line b{position:absolute;left:0;top:-11px;background:var(--paper);padding-right:4px;font-weight:500;white-space:nowrap}
+.line.auc{border-top:2px solid var(--ink);color:var(--ink);z-index:2}
+.line.auc b{font-weight:700;color:var(--ink)}
+.legend{list-style:none;margin:0;padding:0;font-size:14px}
+.legend li{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:7px 0;border-bottom:1px solid var(--rule)}
+.legend li:last-child{border-bottom:0}
+.sw{width:14px;height:14px;border-radius:2px;align-self:center}
+.legend .v{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.big{font:900 clamp(26px,2.6vw,34px)/1.1 "Noto Serif KR",serif;font-variant-numeric:tabular-nums}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:0;margin-top:18px;border-top:2px solid var(--ink)}
+.figs div{padding:12px 12px 12px 0;border-bottom:1px solid var(--rule)}
+.figs small{display:block;color:var(--mute);font-size:13px}
+.figs strong{font-size:20px;white-space:nowrap}
+.why{margin:14px 0 0;padding-left:18px;font-size:14px}
+.why li{margin-bottom:4px}
+.flags{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22em),1fr));gap:10px 24px}
+.flag{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--rule);cursor:pointer;min-height:44px}
+.flag input{width:20px;height:20px;margin:3px 0 0;accent-color:var(--red)}
+.flag em{font-style:normal;font-size:12px;font-weight:700;padding:1px 6px;border-radius:3px;margin-right:6px;white-space:nowrap}
+.flag em.c{background:var(--red);color:var(--bg)}.flag em.h{border:1px solid var(--red);color:var(--red)}.flag em.m{border:1px solid var(--amb);color:var(--amb)}
+.flag small{display:block;color:var(--mute);font-size:13px;margin-top:2px}
+.alt{background:var(--paper);border-block:1px solid var(--rule)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,3vw,40px);counter-reset:s}
+.steps section{border-top:4px solid var(--ink);padding-top:12px}
+.steps ul{padding-left:18px;margin:10px 0 0}.steps li{margin-bottom:8px}
+.help{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(16px,3vw,40px)}
+.help ol{padding-left:20px}.help li{margin-bottom:8px}
+.call{border:2px solid var(--red);border-radius:6px;padding:16px}
+.call strong{font-size:28px;font-family:"Noto Serif KR",serif;color:var(--red)}
+footer{font-size:13px;color:var(--mute)}
+footer ul{padding-left:18px}
+.btn{font:inherit;font-size:14px;min-height:44px;padding:8px 16px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer}
+.mbar{display:none}
+@media(max-width:860px){.tool{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1}.steps,.help{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.vessel{grid-template-columns:minmax(0,1fr)}.vbox{height:260px}.seal{width:84px;height:84px;font-size:18px}
+.mbar{display:flex;position:sticky;top:0;z-index:5;gap:10px;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--rule);font-weight:700}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div>
+    <h1><span lang="ko">이 전세, 보증금 돌려받을 수 있을까?</span><span lang="en">Will you get your jeonse deposit back?</span></h1>
+    <p><span lang="ko">계약 전에 숫자 몇 개만 넣으면 깡통전세 위험, 전세보증보험 가입 가능성, 경매 시 예상 회수액을 바로 계산합니다. 입력한 정보는 어디에도 전송되지 않습니다.</span><span lang="en">Enter a few numbers before you sign. This checks for under-water ("kkangtong") jeonse risk, estimates HUG deposit-insurance eligibility and shows how much you could recover at auction. Nothing you type leaves your browser.</span></p>
+  </div>
+  <div class="lang" role="group" aria-label="Language"><button id="lk" aria-pressed="true">한국어</button><button id="le" aria-pressed="false">English</button></div>
+</div></header>
+<div class="mbar" id="mbar"></div>
+
+<main class="band"><div class="wrap tool">
+  <form class="panel" id="f" autocomplete="off">
+    <p class="sample"><span lang="ko">예시: 서울 신축 빌라, 매매가의 80% 전세. 실제 피해가 많았던 전형적인 유형입니다. 직접 바꿔 보세요.</span><span lang="en">Example: a new-build villa in Seoul, leased at 80% of its sale price, the most common pattern among real fraud cases. Change the numbers to your own.</span></p>
+    <fieldset><legend><span lang="ko">집</span><span lang="en">The home</span></legend>
+      <div class="row">
+        <label class="f"><span class="l"><span lang="ko">지역</span><span lang="en">Region</span></span><select id="region"></select></label>
+        <label class="f"><span class="l"><span lang="ko">주택 유형</span><span lang="en">Housing type</span></span><select id="type"></select></label>
+      </div>
+      <div class="row">
+        <label class="f"><span class="l"><span lang="ko">매매 시세</span><span lang="en">Market sale price</span></span><span class="unit"><input type="number" id="market" min="0" step="100"><i lang="ko">만원</i><i lang="en">×10k₩</i></span><span class="hint"><span lang="ko">실거래가 기준. 호가·분양가 말고.</span><span lang="en">Use actual transactions, not asking or developer prices.</span></span></label>
+        <label class="f"><span class="l"><span lang="ko">공시가격</span><span lang="en">Official assessed price</span></span><span class="unit"><input type="number" id="official" min="0" step="100"><i lang="ko">만원</i><i lang="en">×10k₩</i></span><span class="hint"><span lang="ko">부동산공시가격알리미. 모르면 0.</span><span lang="en">From realtyprice.kr. 0 if unknown.</span></span></label>
+      </div>
+      <label class="f"><span class="l"><span lang="ko">수도권(서울·인천·경기)인가요?</span><span lang="en">In the capital area (Seoul, Incheon, Gyeonggi)?</span></span><select id="metro"><option value="1">예 / Yes</option><option value="0">아니오 / No</option></select></label>
+    </fieldset>
+    <fieldset><legend><span lang="ko">돈의 순서</span><span lang="en">Who gets paid first</span></legend>
+      <label class="f"><span class="l"><span lang="ko">내 전세 보증금</span><span lang="en">Your deposit</span></span><span class="unit"><input type="number" id="deposit" min="0" step="100"><i lang="ko">만원</i><i lang="en">×10k₩</i></span></label>
+      <div class="row">
+        <label class="f"><span class="l"><span lang="ko">선순위 근저당 (채권최고액 합계)</span><span lang="en">Prior mortgages (max claim total)</span></span><span class="unit"><input type="number" id="debt" min="0" step="100"><i lang="ko">만원</i><i lang="en">×10k₩</i></span><span class="hint"><span lang="ko">등기부등본 을구</span><span lang="en">Registry section "eulgu"</span></span></label>
+        <label class="f"><span class="l"><span lang="ko">먼저 들어온 세입자 보증금</span><span lang="en">Earlier tenants' deposits</span></span><span class="unit"><input type="number" id="senior" min="0" step="100"><i lang="ko">만원</i><i lang="en">×10k₩</i></span><span class="hint"><span lang="ko">다가구·근생건물은 필수 확인</span><span lang="en">Essential for multi-unit (dagagu) buildings</span></span></label>
+      </div>
+      <label class="f"><span class="l"><span lang="ko">경매 시 예상 낙찰가율: <b id="aucv"></b></span><span lang="en">Assumed auction price, % of market: <b id="aucv2"></b></span></span><input type="range" id="auc" min="50" max="100" step="1"><span class="hint"><span lang="ko">주택 유형별 대략적 가정치. 빌라는 시세보다 훨씬 낮게 낙찰되는 경우가 많습니다.</span><span lang="en">A rough assumption by type. Villas often sell far below market at auction.</span></span></label>
+    </fieldset>
+    <button type="button" class="btn" id="reset"><span lang="ko">예시로 되돌리기</span><span lang="en">Reset to example</span></button>
+  </form>
+
+  <section class="panel res" aria-live="polite">
+    <div class="verdict"><div class="seal" id="seal"></div><div><h2 id="vh" style="margin:0"></h2><p id="vp"></p></div></div>
+    <div class="vessel">
+      <div class="vbox" id="vbox"><div class="house" id="house"></div></div>
+      <div>
+        <small style="color:var(--mute)"><span lang="ko">경매로 넘어가면 예상 회수액</span><span lang="en">Estimated recovery if auctioned</span></small>
+        <div class="big" id="rec"></div>
+        <div id="loss" style="font-weight:700;margin:4px 0 14px"></div>
+        <ul class="legend" id="leg"></ul>
+      </div>
+    </div>
+    <div class="figs" id="figs"></div>
+    <ul class="why" id="why"></ul>
+  </section>
+</div></main>
+
+<section class="band alt"><div class="wrap">
+  <h2><span lang="ko">숫자가 괜찮아도, 이것 중 하나라도 해당되면 멈추세요</span><span lang="en">Even if the numbers look fine, stop if any of these apply</span></h2>
+  <p style="margin:0 0 16px;color:var(--mute)"><span lang="ko">전세사기 피해 사례에서 반복된 신호입니다. 체크하면 위 진단에 바로 반영됩니다.</span><span lang="en">These signs come up again and again in jeonse fraud cases. Ticking one updates the verdict above.</span></p>
+  <div class="flags" id="flags"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2><span lang="ko">계약 전부터 입주까지, 순서대로</span><span lang="en">From viewing to move-in, in order</span></h2>
+  <div class="steps">
+    <section><h3><span lang="ko">계약 전</span><span lang="en">Before signing</span></h3><ul>
+      <li><span lang="ko">실거래가로 시세 확인:</span><span lang="en">Check real sale prices:</span> <a href="https://rt.molit.go.kr">rt.molit.go.kr</a></li>
+      <li><span lang="ko">공시가격 확인:</span><span lang="en">Check the official price:</span> <a href="https://www.realtyprice.kr">realtyprice.kr</a></li>
+      <li><span lang="ko">등기부등본 열람 (갑구: 소유자·신탁·압류 / 을구: 근저당):</span><span lang="en">Read the property registry (gapgu: owner, trusts, seizures; eulgu: mortgages):</span> <a href="https://www.iros.go.kr">iros.go.kr</a></li>
+      <li><span lang="ko">건축물대장에서 위반건축물·용도 확인:</span><span lang="en">Check the building register for illegal-structure marks and use:</span> <a href="https://www.gov.kr">gov.kr</a></li>
+      <li><span lang="ko">HUG '안심전세앱'으로 시세·악성임대인 명단 확인</span><span lang="en">Use HUG's "Ansim Jeonse" app for prices and the list of habitual defaulting landlords</span></li>
+      <li><span lang="ko">중개사무소 등록 여부 확인:</span><span lang="en">Confirm the agency is registered:</span> <a href="https://www.vworld.kr">vworld.kr</a></li>
+    </ul></section>
+    <section><h3><span lang="ko">계약하는 날</span><span lang="en">On signing day</span></h3><ul>
+      <li><span lang="ko">신분증과 등기부상 소유자 일치 확인. 대리인이면 위임장 + 인감증명서, 소유자와 직접 통화</span><span lang="en">Match the ID to the registered owner. For an agent, require a power of attorney and seal certificate, and call the owner yourself</span></li>
+      <li><span lang="ko">집주인에게 납세증명서와 선순위 확정일자 현황을 요구 (2023년부터 임대인 제시 의무)</span><span lang="en">Ask the landlord for a tax-payment certificate and the list of earlier tenants' fixed dates (landlords must show these since 2023)</span></li>
+      <li><span lang="ko">특약: "잔금일 다음날까지 근저당 등 권리변동 금지, 위반 시 계약 해제 및 배상" / "전세보증보험 가입 불가 시 계약 무효, 계약금 전액 반환"</span><span lang="en">Special clauses: "No new mortgage or change of title until the day after the balance payment, or the contract is void with damages" and "If deposit insurance is refused, the contract is void and the down payment refunded in full"</span></li>
+      <li><span lang="ko">돈은 반드시 등기부상 소유자 명의 계좌로</span><span lang="en">Pay only into an account in the registered owner's name</span></li>
+    </ul></section>
+    <section><h3><span lang="ko">잔금일과 입주 후</span><span lang="en">Balance day and after</span></h3><ul>
+      <li><span lang="ko">잔금 직전에 등기부등본 다시 열람</span><span lang="en">Re-read the registry right before paying the balance</span></li>
+      <li><span lang="ko">당일 전입신고 + 확정일자. 대항력은 다음날 0시부터 생기므로 특약이 중요합니다</span><span lang="en">Register your move-in and get a fixed date that same day. Your legal protection starts only at midnight, which is why the clause above matters</span></li>
+      <li><span lang="ko">전세보증보험 가입 (HUG·HF·SGI). 계약기간 절반이 지나기 전에</span><span lang="en">Buy deposit-return insurance (HUG, HF or SGI) before half the lease term has passed</span></li>
+      <li><span lang="ko">세무서에서 집주인 미납국세 열람 (보증금 1천만 원 초과 시 임대인 동의 불필요)</span><span lang="en">View the landlord's unpaid national taxes at a tax office (no landlord consent needed for deposits over ₩10M)</span></li>
+    </ul></section>
+  </div>
+</div></section>
+
+<section class="band alt"><div class="wrap help">
+  <div>
+    <h2><span lang="ko">이미 보증금을 못 돌려받고 있다면</span><span lang="en">If your deposit is already not being returned</span></h2>
+    <ol>
+      <li><span lang="ko">이사 나가기 전에 <b>임차권등기명령</b>을 신청하세요. 등기가 된 뒤에 이사해야 대항력과 우선변제권이 유지됩니다.</span><span lang="en">Before moving out, apply for a <b>lease registration order</b> (임차권등기명령). Move only after it is registered, or you lose your priority rights.</span></li>
+      <li><span lang="ko">보증보험이 있다면 HUG·HF·SGI에 이행청구를 하세요.</span><span lang="en">If you are insured, file a claim with HUG, HF or SGI.</span></li>
+      <li><span lang="ko">여러 세입자가 같은 집주인에게 당했다면 경찰에 신고하고, 시·도 전세피해지원센터에서 <b>전세사기피해자 결정</b>을 신청하세요. 경매 유예, 우선매수권, 공공임대 등 지원을 받을 수 있습니다.</span><span lang="en">If several tenants were hit by the same landlord, report it to the police and apply for <b>jeonse-fraud victim status</b> at your city or province's jeonse damage support centre. Status can bring auction deferral, a right of first purchase and public rental housing.</span></li>
+      <li><span lang="ko">무료 법률상담을 받으세요.</span><span lang="en">Get free legal advice.</span></li>
+    </ol>
+  </div>
+  <div class="call">
+    <span lang="ko">대한법률구조공단 무료 법률상담</span><span lang="en">Korea Legal Aid Corporation, free legal advice</span><br>
+    <strong>132</strong>
+    <p style="margin:8px 0 0"><a href="https://www.klac.or.kr">klac.or.kr</a> · <span lang="ko">주택도시보증공사 전세피해지원센터</span><span lang="en">HUG Jeonse Damage Support Centre</span>: <a href="https://www.khug.or.kr">khug.or.kr</a></p>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p><b><span lang="ko">이 계산기는 법률 자문이 아닙니다.</span><span lang="en">This calculator is not legal advice.</span></b> <span lang="ko">2026년 12월 기준 공개 기준을 단순화한 추정치입니다. 실제 보증보험 심사와 배당 순위는 세금 체납(당해세), 경매비용, 근저당 설정일, 개별 사정에 따라 달라집니다. 계약 전 공인중개사·법률구조공단·HUG에 확인하세요.</span><span lang="en">These are simplified estimates based on public rules as of December 2026. Real insurance decisions and auction payout order depend on tax arrears (which can rank first), auction costs, mortgage dates and individual facts. Confirm with a licensed agent, Legal Aid or HUG before you sign.</span></p>
+  <ul>
+    <li><span lang="ko">HUG 전세보증금반환보증: 보증금 수도권 7억·그 외 5억 이하, 선순위채권+보증금 ≤ 주택가격의 90%, 비아파트 주택가격 = 공시가격 × 140% (실질 126%)</span><span lang="en">HUG deposit-return guarantee: deposit up to ₩700M (capital area) or ₩500M (elsewhere); prior claims plus deposit up to 90% of house value; for non-apartments, value = official price × 140% (126% in effect)</span></li>
+    <li><span lang="ko">소액임차인 최우선변제: 주택임대차보호법 시행령 제10·11조 (2023.2.21 개정 기준). 주택가액의 1/2 한도, 선순위 담보물권 설정 당시 기준 적용</span><span lang="en">Small-tenant priority repayment: Housing Lease Protection Act Enforcement Decree arts. 10–11 (as amended 21 Feb 2023); capped at half the house value; the thresholds in force when the first mortgage was set apply</span></li>
+  </ul>
+  <button type="button" class="btn" id="copy"><span lang="ko">진단 결과 복사</span><span lang="en">Copy result</span></button> <span id="copied" role="status"></span>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const REG=[
+ {id:'seoul',ko:'서울특별시',en:'Seoul',lim:16500,pri:5500,metro:1},
+ {id:'over',ko:'과밀억제권역(서울 제외)·세종·용인·화성·김포',en:'Overcrowding-control zone (excl. Seoul), Sejong, Yongin, Hwaseong, Gimpo',lim:14500,pri:4800,metro:1},
+ {id:'city',ko:'광역시·안산·광주·파주·이천·평택',en:'Metropolitan cities, Ansan, Gwangju (GG), Paju, Icheon, Pyeongtaek',lim:8500,pri:2800,metro:0},
+ {id:'etc',ko:'그 밖의 지역',en:'Elsewhere',lim:7500,pri:2500,metro:0}];
+const TYP=[
+ {id:'apt',ko:'아파트',en:'Apartment',auc:85},
+ {id:'villa',ko:'빌라 (다세대·연립)',en:'Villa (multi-family)',auc:75},
+ {id:'off',ko:'오피스텔',en:'Officetel',auc:75},
+ {id:'dag',ko:'다가구',en:'Multi-unit house (dagagu)',auc:70},
+ {id:'house',ko:'단독주택',en:'Detached house',auc:70}];
+const FL=[
+ ['owner','c','계약하는 사람이 등기부상 소유자가 아니다','The person signing is not the registered owner','대리인이라면 위임장·인감증명서 없이는 계약하지 마세요.','Without a power of attorney and seal certificate, do not sign with an agent.'],
+ ['trust','c','등기부 갑구에 "신탁" 등기가 있다','The registry shows a trust (신탁) registration','소유자는 신탁회사입니다. 신탁회사 동의 없는 임대차는 보호받지 못합니다.','The trust company is the legal owner; a lease without its consent is not protected.'],
+ ['seize','c','압류·가압류·가처분·경매개시결정이 있다','There is a seizure, provisional attachment, injunction or auction notice','집주인이 이미 빚을 못 갚고 있다는 신호입니다.','The landlord is already failing to pay debts.'],
+ ['transfer','h','최근 3개월 안에 소유자가 바뀌었다','Ownership changed in the last 3 months','잔금 직후 집을 넘기는 "바지 집주인" 수법에 주의하세요.','Watch for the "straw owner" trick: the home is sold off right after you pay.'],
+ ['newb','h','신축이라 실거래 기록이 없다','New build with no sale records','시세 근거가 분양가뿐이면 시세가 부풀려졌을 수 있습니다.','If the only price evidence is the developer\'s, the value may be inflated.'],
+ ['tax','h','집주인이 납세증명서 제시를 거부한다','The landlord refuses to show a tax certificate','체납 세금은 경매에서 보증금보다 먼저 가져갈 수 있습니다.','Unpaid taxes can be paid out before your deposit at auction.'],
+ ['seninfo','h','먼저 들어온 세입자 보증금 정보를 안 알려준다','The landlord won\'t disclose earlier tenants\' deposits','다가구 주택에서 가장 흔한 피해 원인입니다.','The most common cause of loss in dagagu buildings.'],
+ ['rebate','h','이사비·지원금·대출이자 대납을 제안받았다','You were offered moving money, cash back or loan-interest payments','보증금을 부풀리기 위한 전형적 미끼입니다.','A classic lure for inflating the deposit.'],
+ ['broker','h','중개사가 "보증보험 무조건 된다"며 장담한다','The agent guarantees "insurance will definitely be approved"','사기 조직에 중개사가 가담한 사례가 많습니다. 직접 확인하세요.','Agents were part of many fraud rings. Verify it yourself.'],
+ ['acct','h','보증금을 소유자 아닌 사람 계좌로 보내라고 한다','You are asked to pay into someone else\'s account','소유자 본인 명의 계좌가 아니면 송금하지 마세요.','Never send money to an account not in the owner\'s name.'],
+ ['viol','m','건축물대장에 "위반건축물" 표시가 있다','The building register marks it an illegal structure','보증보험 가입이 거절될 수 있습니다.','Insurance can be refused.'],
+ ['many','m','집주인이 법인이거나 집을 아주 많이 가졌다','The landlord is a company or owns very many homes','안심전세앱에서 상습 채무불이행자 명단을 확인하세요.','Check the habitual-defaulter list in the Ansim Jeonse app.'],
+ ['rush','m','"오늘 안 하면 놓친다"며 가계약금을 재촉한다','You are pressed to pay a holding deposit today','등기부를 보기 전에는 한 푼도 보내지 마세요.','Send nothing before you have read the registry.'],
+ ['clause','m','보호 특약(권리변동 금지·보증보험 불가 시 무효)을 거절한다','The landlord refuses the protective special clauses','정상적인 집주인은 거절할 이유가 없습니다.','An honest landlord has no reason to refuse.']];
+const EX={region:'seoul',type:'villa',market:30000,official:19000,metro:'1',deposit:24000,debt:0,senior:0,auc:75,flags:['newb']};
+let L='ko',S;
+try{S=JSON.parse(localStorage.getItem('jeonse-v1'))}catch(e){}
+if(!S||typeof S!=='object')S=structuredClone(EX);
+try{const l=localStorage.getItem('jeonse-lang');if(l==='en'||l==='ko')L=l}catch(e){}
+const t=(k,e)=>L==='ko'?k:e;
+const won=v=>{v=Math.round(v);if(L==='en'){const m=v/100;return m>=1000?'₩'+(m/1000).toFixed(2).replace(/\.?0+$/,'')+'B':'₩'+(Math.round(m*10)/10).toLocaleString('en')+'M'}
+ if(v<=0)return '0원';const e=Math.floor(v/10000),r=v%10000;return (e?e+'억 ':'')+(r?r.toLocaleString('ko')+'만':'')+' 원'};
+const pct=x=>(Math.round(x*1000)/10).toLocaleString()+'%';
+$('region').innerHTML=REG.map(r=>`<option value="${r.id}"></option>`).join('');
+$('type').innerHTML=TYP.map(r=>`<option value="${r.id}"></option>`).join('');
+$('flags').innerHTML=FL.map(f=>`<label class="flag"><input type="checkbox" id="fl-${f[0]}" value="${f[0]}"><span><em class="${f[1]}"><span lang="ko">${{c:'즉시 중단',h:'고위험',m:'주의'}[f[1]]}</span><span lang="en">${{c:'Stop',h:'High risk',m:'Caution'}[f[1]]}</span></em><span lang="ko">${f[2]}</span><span lang="en">${f[3]}</span><small><span lang="ko">${f[4]}</span><span lang="en">${f[5]}</span></small></span></label>`).join('');
+const nums=['market','official','deposit','debt','senior','auc'];
+function load(){$('region').value=S.region;$('type').value=S.type;$('metro').value=S.metro;nums.forEach(k=>$(k).value=S[k]);FL.forEach(f=>$('fl-'+f[0]).checked=S.flags.includes(f[0]))}
+function labels(){REG.forEach((r,i)=>$('region').options[i].textContent=t(r.ko,r.en));TYP.forEach((r,i)=>$('type').options[i].textContent=t(r.ko,r.en));
+ document.documentElement.dataset.l=L;document.documentElement.lang=L;$('lk').setAttribute('aria-pressed',L==='ko');$('le').setAttribute('aria-pressed',L==='en');document.title=t('전세 안전 진단','Jeonse Safety Check')}
+let last=-1,summary='';
+function calc(){
+ const g=k=>Math.max(0,+$(k).value||0);
+ S={region:$('region').value,type:$('type').value,metro:$('metro').value,market:g('market'),official:g('official'),deposit:g('deposit'),debt:g('debt'),senior:g('senior'),auc:g('auc')||75,flags:FL.filter(f=>$('fl-'+f[0]).checked).map(f=>f[0])};
+ try{localStorage.setItem('jeonse-v1',JSON.stringify(S))}catch(e){}
+ const R=REG.find(r=>r.id===S.region)||REG[0],T=TYP.find(x=>x.id===S.type)||TYP[0];
+ const M=S.market,D=S.deposit,prior=S.debt+S.senior,tot=prior+D;
+ $('aucv').textContent=$('aucv2').textContent=S.auc+'%';
+ const why=[];let lv=0;const up=(n,msg)=>{lv=Math.max(lv,n);why.push(msg)};
+ if(!M||!D){$('vh').textContent=t('시세와 보증금을 입력하세요','Enter the market price and deposit');$('vp').textContent='';$('seal').className='seal';$('seal').textContent='?';$('house').innerHTML='';$('figs').innerHTML='';$('why').innerHTML='';$('leg').innerHTML='';$('rec').textContent='–';$('loss').textContent='';$('mbar').textContent='';return}
+ const jr=D/M,lr=tot/M;
+ if(lr>0.8)up(3,t(`빚과 보증금 합계가 시세의 ${pct(lr)}: 깡통전세 위험 구간(80% 초과)입니다.`,`Debts plus deposit are ${pct(lr)} of market value, the under-water danger zone (over 80%).`));
+ else if(lr>0.7)up(2,t(`빚과 보증금 합계가 시세의 ${pct(lr)}: 집값이 조금만 떨어져도 손실이 납니다.`,`Debts plus deposit are ${pct(lr)} of market value; a small price drop means a loss.`));
+ else if(lr>0.6)up(1,t(`빚과 보증금 합계가 시세의 ${pct(lr)}: 안전 기준(60%)보다 높습니다.`,`Debts plus deposit are ${pct(lr)} of market value, above the 60% comfort level.`));
+ // auction recovery
+ const A=M*S.auc/100,small=D<=R.lim,P=small?Math.min(R.pri,D,A/2):0;
+ const rem=Math.max(0,A-P-prior),rec=Math.min(D,P+rem),loss=D-rec;
+ if(loss>0)up(loss/D>0.2?3:2,t(`시세의 ${S.auc}%에 낙찰되면 보증금 중 ${won(loss)}을 잃을 수 있습니다.`,`If sold at ${S.auc}% of market value, you could lose ${won(loss)} of your deposit.`));
+ // HUG
+ const cap=S.metro==='1'?70000:50000,apt=S.type==='apt';
+ const base=apt||!S.official?M:S.official*1.4;
+ const hugFail=[];
+ if(D>cap)hugFail.push(t(`보증금 한도 ${won(cap)} 초과`,`deposit above the ${won(cap)} cap`));
+ if(tot>base*0.9)hugFail.push(t(`빚+보증금이 HUG 인정가격 ${won(base)}의 90%(${won(base*0.9)}) 초과`,`debts + deposit exceed 90% of HUG's value of ${won(base)} (${won(base*0.9)})`));
+ if(S.debt>base*0.6)hugFail.push(t('근저당이 주택가격의 60% 초과','mortgages exceed 60% of value'));
+ ['trust','seize','viol'].forEach(k=>{if(S.flags.includes(k))hugFail.push(t('등기·건축물대장 결격 사유','a registry or building-register defect'))});
+ const hugOk=!hugFail.length;
+ if(!hugOk)up(Math.max(2,0),t(`전세보증보험 가입이 어려울 수 있습니다: ${hugFail.join(', ')}.`,`Deposit insurance is likely to be refused: ${hugFail.join('; ')}.`));
+ if(!apt&&!S.official)why.push(t('공시가격을 넣으면 비아파트 보증보험 판정이 정확해집니다.','Add the official price for a more accurate insurance check on non-apartments.'));
+ // flags
+ const fc=c=>FL.filter(f=>f[1]===c&&S.flags.includes(f[0]));
+ const cs=fc('c'),hs=fc('h'),ms=fc('m');
+ cs.forEach(f=>up(3,t(f[2],f[3])));
+ if(hs.length)up(hs.length>1?3:2,t(`고위험 신호 ${hs.length}개: `,`${hs.length} high-risk sign(s): `)+hs.map(f=>t(f[2],f[3])).join(' / '));
+ if(ms.length)up(ms.length>2?2:1,t(`주의 신호 ${ms.length}개`,`${ms.length} caution sign(s)`));
+ if(small)why.push(t(`보증금이 ${R.ko} 소액임차인 기준(${won(R.lim)}) 이하라 경매 시 최대 ${won(R.pri)}을 근저당보다 먼저 받을 수 있습니다. 단 근저당 설정 당시 기준이 적용되고, 전입신고와 실제 거주가 필요합니다.`,`Your deposit is within the small-tenant limit for ${R.en} (${won(R.lim)}), so up to ${won(R.pri)} is paid ahead of mortgages at auction. The limit in force when the mortgage was set applies, and you must be registered and living there.`));
+ if(lv===0&&hugOk)why.unshift(t('그래도 등기부등본을 잔금 직전에 다시 확인하고, 보증보험에 가입하세요.','Still re-check the registry right before paying the balance, and buy deposit insurance.'));
+ // verdict
+ const V=[['안전','양호','Low','Low risk','숫자상으로는 비교적 안전합니다.','On the numbers, this looks relatively safe.'],
+  ['주의','주의 필요','Care','Caution','계약 전 아래 이유를 하나씩 해결하세요.','Resolve each reason below before signing.'],
+  ['위험','위험','Risk','High risk','보증금 일부를 잃을 가능성이 큽니다. 조건을 바꾸거나 보증보험이 확정된 뒤에만 계약하세요.','There is a real chance of losing part of your deposit. Sign only with better terms or confirmed insurance.'],
+  ['중단','매우 위험','Stop','Very high risk','이 조건으로는 계약하지 않는 것을 권합니다.','We advise not signing on these terms.']][lv];
+ const seal=$('seal');seal.className='seal lv'+lv;seal.textContent=t(V[0],V[2]);
+ if(lv!==last){seal.classList.add('pop');setTimeout(()=>seal.classList.remove('pop'),350);last=lv}
+ $('vh').textContent=t(V[1],V[3]);$('vh').className='lv'+lv;$('vp').textContent=t(V[4],V[5]);
+ $('mbar').innerHTML='';const mb1=document.createElement('span');mb1.className='lv'+lv;mb1.textContent=t(V[1],V[3]);const mb2=document.createElement('span');mb2.textContent=t('회수 ','Recover ')+won(rec)+' / '+won(D);$('mbar').append(mb1,mb2);
+ // vessel
+ const top=Math.max(1,lr,1)*1.06,h=v=>(v/M/top*100)+'%';
+ const house=$('house');house.style.height=(100/top)+'%';house.className='house lv'+lv;
+ const segs=[['d',S.debt],['t',S.senior],['m',D]];
+ house.innerHTML=segs.filter(s=>s[1]>0).map(s=>`<div class="seg ${s[0]}" style="height:${s[1]/M*100}%"></div>`).join('');
+ const box=$('vbox');box.querySelectorAll('.line').forEach(n=>n.remove());
+ [0.6,0.8].filter(p=>Math.abs(p*100-S.auc)>=6).forEach(p=>{const d=document.createElement('div');d.className='line';d.style.bottom=(p/top*100)+'%';d.innerHTML=`<b>${p*100}%</b>`;box.append(d)});
+ const al=document.createElement('div');al.className='line auc';al.style.bottom=(S.auc/100/top*100)+'%';al.innerHTML=`<b>${t('낙찰','Auction')} ${S.auc}%</b>`;box.append(al);
+ $('rec').textContent=won(rec);$('rec').className='big lv'+(loss>0?3:0);
+ $('loss').textContent=loss>0?t(`손실 위험 ${won(loss)}`,`At risk: ${won(loss)}`):t('보증금 전액 회수 가능','Full deposit recoverable');
+ $('loss').className=loss>0?'lv3':'lv0';
+ $('leg').innerHTML=[[getComputedStyle(house).color,t('내 보증금','Your deposit'),D],['var(--ten)',t('선순위 세입자','Earlier tenants'),S.senior],['var(--debt)',t('근저당','Mortgages'),S.debt],['transparent;border:2px solid var(--ink)',t('매매 시세','Market value'),M]].map(r=>`<li><span class="sw" style="background:${r[0]}"></span><span>${r[1]}</span><span class="v">${won(r[2])}</span></li>`).join('');
+ $('figs').innerHTML=[[t('전세가율','Deposit / price'),pct(jr)],[t('부채비율 (빚+보증금)','Debt ratio incl. deposit'),pct(lr)],[t('보증보험','HUG insurance'),hugOk?t('가입 가능성 있음','Likely eligible'):t('어려움','Likely refused')],[t('최우선변제','Priority repayment'),small?t('대상','Eligible')+' · '+won(P):t('대상 아님','Not eligible')]].map(f=>`<div><small>${f[0]}</small><strong>${f[1]}</strong></div>`).join('');
+ $('why').innerHTML=why.map(w=>{const li=document.createElement('li');li.textContent=w;return li.outerHTML}).join('');
+ summary=[t('전세 안전 진단','Jeonse safety check')+': '+t(V[1],V[3]),t('보증금','Deposit')+' '+won(D)+' / '+t('시세','market')+' '+won(M),t('부채비율','Debt ratio')+' '+pct(lr),t('경매 시 예상 회수','Est. auction recovery')+' '+won(rec),...why.map(w=>'- '+w)].join('\n');
+}
+$('f').addEventListener('input',calc);
+$('type').addEventListener('change',()=>{const T=TYP.find(x=>x.id===$('type').value);$('auc').value=T.auc;calc()});
+$('region').addEventListener('change',()=>{const R=REG.find(x=>x.id===$('region').value);$('metro').value=String(R.metro);calc()});
+$('flags').addEventListener('change',calc);
+$('reset').addEventListener('click',()=>{S=structuredClone(EX);load();calc()});
+const setL=l=>{L=l;try{localStorage.setItem('jeonse-lang',l)}catch(e){}labels();calc()};
+$('lk').addEventListener('click',()=>setL('ko'));$('le').addEventListener('click',()=>setL('en'));
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(summary);$('copied').textContent=t('복사됨','Copied')}catch(e){$('copied').textContent=t('복사할 수 없습니다','Copy not available')}});
+load();labels();calc();
+}
+</script>
+</body>
+</html>
