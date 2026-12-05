@@ -7,6 +7,7 @@ Free, bilingual (Korean/English), single-file public-interest tools for people i
 | 전세 안전 진단 · Jeonse Safety Check | [`jeonse-check/`](jeonse-check/index.html) | [open](https://claude.ai/artifact/5ivowv9Q33z2Uvrfu3d3LE) |
 | 보이스피싱 판별기 · Phone Scam Check | [`phishing-check/`](phishing-check/index.html) | [open](https://claude.ai/artifact/JUcoMByze1bgTXdjNBd9eg) |
 | 내 월급 체불 계산기 · Unpaid Wage Check | [`wage-check/`](wage-check/index.html) | [open](https://claude.ai/artifact/TWCcVUYLWHL27SA75sMZno) |
+| 겨울 난방비 지원 찾기 · Winter Heating Help | [`energy-voucher/`](energy-voucher/index.html) | [open](https://claude.ai/artifact/TCcKAH21qVx22Dw5CyR9Ff) |
 
 ## 전세 안전 진단 · Jeonse Safety Check — [`jeonse-check/`](jeonse-check/index.html)
 
@@ -44,3 +45,13 @@ A pay-slip calculator for part-timers, migrant workers and anyone at a small wor
 - How to recover wages: evidence, a written demand, a labour-ministry complaint (labor.moel.go.kr), substitute payment, free legal aid
 - Numbers: 1350 (labour ministry), 1644-0644 (migrant workers, own language), 132 (Legal Aid)
 - One-tap copy of a polite demand message to send the employer
+
+## 겨울 난방비 지원 찾기 · Winter Heating Help — [`energy-voucher/`](energy-voucher/index.html)
+
+Five tap-to-answer questions show whether a household, often an older parent or neighbour, qualifies for the 2026 energy voucher (에너지바우처), how much it would get and which bill discounts apply. A countdown shows the days left before the **31 December 2026** application deadline.
+
+- Annual voucher by household size: ₩295,200 to ₩701,300, plus ₩147,000 extra for kerosene/LPG homes (loaded from 9 Dec)
+- Handles the rule that briquette coupons or emergency winter fuel aid leave only the summer part of the voucher
+- City-gas, district-heating and electricity discounts for benefit recipients and the near-poverty (차상위) group
+- How to apply (community centre or bokjiro.go.kr, proxy applications allowed), how the voucher is used, and where to check the balance
+- Cold-snap check-in advice for older people, hypothermia signs (119), emergency welfare (129), voucher helpline 1600-3190
