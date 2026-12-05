@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko" data-l="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>힘든 친구 곁에 있는 법</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE tender and steady: someone is worried about a person they love; few colours, lots of air, no alarm
+   IDEA a handwritten note passed to a friend: plain paper, kind words, the next step written clearly
+   PICTURE a conversation card showing what to say at each step, as message bubbles you can copy and send
+   COLOUR white, ink, calm indigo #3a3f8c, warm coral #d9604a only for the helpline numbers
+   TYPE Gowun Batang (gentle serif for headings and the words to say) + Noto Sans KR
+   LAYOUT help band first; then step tabs left and the conversation card right; phone: stacked, tabs scroll */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141519);--paper:light-dark(#f5f5fa,#1d1e25);--ink:light-dark(#1c1d26,#ecebf2);--mute:light-dark(#5e6072,#a7a9ba);--rule:light-dark(#dfe0ea,#33354a);--ind:light-dark(#3a3f8c,#a9aef5);--cor:light-dark(#c4513c,#ff8a73)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.7 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+html[data-l=ko] [lang=en],html[data-l=en] [lang=ko]{display:none}
+a{color:var(--ind)}
+h1,h2,h3{font-family:"Gowun Batang",serif;font-weight:700;letter-spacing:-.01em;line-height:1.2;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.2vw,46px)}
+h2{font-size:clamp(24px,2.8vw,30px);margin-bottom:12px}
+h3{font-size:20px;margin-bottom:6px}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+.now{background:var(--ind);color:#fff;padding-block:14px;padding-inline:max(5vw,16px)}
+.now .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;justify-content:space-between}
+.now p{margin:0;font-size:15px}
+.now strong{font-size:22px;margin:0 4px;white-space:nowrap}
+.lang{display:flex;border:1px solid rgba(255,255,255,.6);border-radius:999px;overflow:hidden}
+.lang button{background:none;border:0;color:#fff;font:inherit;font-size:15px;padding:8px 16px;min-height:44px;cursor:pointer}
+.lang button[aria-pressed=true]{background:#fff;color:#3a3f8c;font-weight:700}
+header p{max-width:60ch;color:var(--mute);margin:12px 0 0}
+.guide{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(20px,3vw,48px);align-items:start;margin-top:28px}
+.tabs{display:flex;flex-direction:column;gap:8px}
+.tab{display:grid;grid-template-columns:40px minmax(0,1fr);gap:12px;align-items:start;text-align:left;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:14px;cursor:pointer;min-height:44px}
+.tab b{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;border:2px solid var(--ind);color:var(--ind);font-family:"Gowun Batang",serif}
+.tab[aria-selected=true]{border-color:var(--ind);background:var(--paper)}
+.tab[aria-selected=true] b{background:var(--ind);color:var(--bg)}
+.tab span small{display:block;color:var(--mute);font-size:14px}
+.tab:focus-visible,button:focus-visible{outline:3px solid var(--cor);outline-offset:2px}
+.card{background:var(--paper);border-radius:14px;padding:clamp(18px,2.4vw,30px);position:sticky;top:16px}
+.card h3{font-size:24px}
+.card>p{color:var(--mute);margin:6px 0 16px}
+.say{list-style:none;margin:0 0 16px;padding:0;display:flex;flex-direction:column;gap:10px}
+.say li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border-radius:16px 16px 16px 4px;padding:12px 14px;font-family:"Gowun Batang",serif;font-size:18px;line-height:1.5;box-shadow:0 1px 0 var(--rule)}
+.say button{font:14px "Noto Sans KR",sans-serif;border:1px solid var(--rule);background:var(--bg);color:var(--ind);border-radius:999px;padding:6px 12px;min-height:44px;cursor:pointer;white-space:nowrap}
+.avoid{border-top:1px solid var(--rule);padding-top:12px}
+.avoid h4{margin:0 0 6px;font-size:15px;color:var(--mute);font-weight:700}
+.avoid ul{margin:0;padding-left:18px;font-size:15px}
+.avoid li{margin-bottom:4px}
+.avoid li i{font-style:normal;color:var(--mute)}
+.alt{background:var(--paper)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,48px)}
+.two ul{padding-left:20px;margin:8px 0 0}.two li{margin-bottom:6px}
+.lines{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14em),1fr));gap:14px}
+.line{background:var(--bg);border:1px solid var(--rule);border-radius:10px;padding:14px 16px}
+.line strong{display:block;font:700 34px/1.1 "Gowun Batang",serif;color:var(--cor);white-space:nowrap}
+.line span{font-size:15px;color:var(--mute)}
+.urgent{border-left:4px solid var(--cor);padding:4px 0 4px 16px;margin-top:22px}
+footer{font-size:14px;color:var(--mute)}
+footer ul{padding-left:18px}
+#toast{min-height:1.5em;font-size:14px;color:var(--ind);margin:0}
+@media(max-width:860px){.guide,.two{grid-template-columns:minmax(0,1fr)}.card{position:static}}
+@media(max-width:600px){.tabs{flex-direction:row;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px}.tab{flex:0 0 78%;scroll-snap-align:start}.say li{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="now"><div class="wrap">
+  <p><span lang="ko">지금 당신이 힘들다면, 혼자 견디지 않아도 됩니다. 24시간</span><span lang="en">If you are struggling right now, you don't have to carry it alone. 24 hours:</span> <strong>109</strong> <span lang="ko">또는 문자·카톡 상담 '마들랜'</span><span lang="en">or text/KakaoTalk counselling "Madeullaen"</span></p>
+  <div class="lang" role="group" aria-label="Language"><button id="lk" aria-pressed="true">한국어</button><button id="le" aria-pressed="false">English</button></div>
+</div></div>
+
+<header class="band" style="padding-bottom:0"><div class="wrap">
+  <h1><span lang="ko">힘들어 보이는 친구에게, 무슨 말을 해야 할까</span><span lang="en">What to say to a friend who seems to be struggling</span></h1>
+  <p><span lang="ko">전문가가 아니어도 괜찮습니다. 알아차리고, 묻고, 들어 주고, 도움과 이어 주는 것. 그것만으로 큰 힘이 됩니다. 단계를 눌러 보고, 보낼 말은 복사해 쓰세요.</span><span lang="en">You don't need to be an expert. Noticing, asking, listening and connecting them to help can make a real difference. Tap each step, and copy any words you want to send.</span></p>
+</div></header>
+
+<main class="band" style="padding-top:0"><div class="wrap guide">
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <section class="card" role="tabpanel" id="card" aria-live="polite"></section>
+</div>
+<div class="wrap"><p id="toast" role="status"></p></div></main>
+
+<section class="band alt"><div class="wrap two">
+  <div>
+    <h2><span lang="ko">이런 변화가 보이면 말을 걸어 보세요</span><span lang="en">Reach out if you notice changes like these</span></h2>
+    <ul>
+      <li><span lang="ko">"사라지고 싶다", "없어지면 편할 텐데" 같은 말</span><span lang="en">Saying things like "I want to disappear" or "Everyone would be better off without me"</span></li>
+      <li><span lang="ko">소중한 물건을 나눠 주거나, 작별 인사 같은 말을 함</span><span lang="en">Giving away treasured things or saying goodbye-like things</span></li>
+      <li><span lang="ko">사람을 피하고, 좋아하던 일에 관심을 잃음</span><span lang="en">Withdrawing from people and losing interest in things they loved</span></li>
+      <li><span lang="ko">잠·식사·음주 습관이 크게 바뀜</span><span lang="en">Big changes in sleep, eating or drinking</span></li>
+      <li><span lang="ko">이별, 실직, 시험 실패, 사별 같은 큰 상실 뒤</span><span lang="en">After a major loss: a breakup, job loss, failed exam or bereavement</span></li>
+      <li><span lang="ko">오래 우울하던 사람이 갑자기 차분해짐</span><span lang="en">Someone who was low for a long time suddenly seeming calm</span></li>
+    </ul>
+    <p style="font-size:15px;color:var(--mute)"><span lang="ko">확신이 없어도 괜찮습니다. 물어보는 것이 그 생각을 심어 주지는 않습니다.</span><span lang="en">You don't need to be sure. Asking does not put the idea in someone's head.</span></p>
+  </div>
+  <div>
+    <h2><span lang="ko">도움을 이어 줄 곳</span><span lang="en">Where to connect them</span></h2>
+    <div class="lines">
+      <div class="line"><strong>109</strong><span lang="ko">자살예방상담전화 · 24시간</span><span lang="en">Suicide prevention line · 24 hours</span></div>
+      <div class="line"><strong lang="ko">마들랜</strong><strong lang="en">Madeullaen</strong><span lang="ko">카카오톡·문자·앱 상담 · 24시간 (<a href="https://www.129.go.kr/109">129.go.kr/109</a>에서 안내)</span><span lang="en">KakaoTalk, text or app counselling · 24 hours (details at <a href="https://www.129.go.kr/109">129.go.kr/109</a>)</span></div>
+      <div class="line"><strong>1577-0199</strong><span lang="ko">정신건강 위기상담</span><span lang="en">Mental health crisis line</span></div>
+      <div class="line"><strong>1388</strong><span lang="ko">청소년 상담 · 24시간</span><span lang="en">Youth counselling · 24 hours</span></div>
+    </div>
+    <p style="font-size:15px;color:var(--mute)"><span lang="ko">109가 바로 연결되지 않을 때가 있습니다. 끊지 말고 기다리거나 다시 걸고, 그동안 마들랜으로 문자 상담을 시작해도 됩니다.</span><span lang="en">109 sometimes doesn't connect right away. Hold on or call again, and meanwhile you can start a text chat with Madeullaen.</span></p>
+    <div class="urgent"><b><span lang="ko">지금 위험한 상황이라면</span><span lang="en">If they are in danger right now</span></b><br><span lang="ko">혼자 두지 말고 곁에 있으세요. 위험할 수 있는 물건은 치우고, <b>119</b>나 <b>112</b>에 바로 전화하세요.</span><span lang="en">Don't leave them alone. Move anything dangerous out of reach, and call <b>119</b> or <b>112</b> right away.</span></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap two">
+  <div>
+    <h2><span lang="ko">당신도 돌봐야 합니다</span><span lang="en">Look after yourself too</span></h2>
+    <p><span lang="ko">누군가를 돕는 일은 마음을 많이 씁니다. 혼자 다 책임지려 하지 마세요. 믿을 만한 어른, 상담사, 가족에게 함께해 달라고 하세요. 당신이 힘들 때도 109는 열려 있습니다.</span><span lang="en">Supporting someone takes a lot out of you. You don't have to carry all of it: ask a trusted adult, counsellor or family member to help. 109 is there for you as well.</span></p>
+  </div>
+  <div>
+    <h2><span lang="ko">"비밀로 해 줘"라고 한다면</span><span lang="en">If they ask you to keep it secret</span></h2>
+    <p><span lang="ko">생명이 걸린 일은 비밀로 지킬 수 없다고 부드럽게 말해 주세요. "네가 소중해서 혼자 두고 싶지 않아. 도와줄 수 있는 사람에게 같이 말하자." 함께 연락하는 것이 가장 좋습니다.</span><span lang="en">Gently explain that you can't keep a secret when a life could be at risk: "You matter too much for me to leave you alone with this. Let's tell someone who can help, together." Reaching out together works best.</span></p>
+  </div>
+</div></section>
+
+<footer class="band alt"><div class="wrap">
+  <p><span lang="ko">이 페이지는 전문 상담이나 치료를 대신하지 않습니다. 한국 정부의 자살예방 생명지킴이 교육 '보고 듣고 말하기'의 기본 원칙(알아차리기·묻기·듣기·연결하기)과 국제 안전 보도·소통 지침을 바탕으로 썼습니다. 이 페이지는 어떤 정보도 저장하거나 전송하지 않습니다.</span><span lang="en">This page doesn't replace professional counselling or treatment. It follows the basic steps of Korea's gatekeeper training "See, Listen, Speak" (보고 듣고 말하기: notice, ask, listen, connect) and international safe-messaging guidelines. It stores and sends nothing.</span></p>
+  <ul>
+    <li><span lang="ko">109: 2024년 1월부터 자살예방 상담전화를 109로 통합, 24시간 (보건복지부·보건복지상담센터)</span><span lang="en">109: suicide prevention lines unified as 109 since January 2024, 24 hours (Ministry of Health and Welfare)</span></li>
+    <li><span lang="ko">마들랜 SNS 상담 24시간, 1577-0199 정신건강 위기상담, 1388 청소년전화: 보건복지상담센터 안내</span><span lang="en">Madeullaen social-media counselling (24 h), 1577-0199 mental health crisis line, 1388 youth line: Health and Welfare Call Center</span></li>
+    <li><span lang="ko">한국생명존중희망재단</span><span lang="en">Korea Foundation for Suicide Prevention</span>: <a href="https://www.kfsp.or.kr">kfsp.or.kr</a></li>
+  </ul>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const STEPS=[
+ {k:['알아차리기','Notice'],s:['평소와 다른 모습에 먼저 다가가기','Reach out when something seems off'],d:['완벽한 말을 찾지 않아도 됩니다. 관심을 보이는 것부터 시작하세요.','You don\'t need perfect words. Start by showing you care.'],
+  say:[['요즘 좀 지쳐 보여서 걱정됐어. 괜찮아?','You\'ve seemed worn out lately and I was worried. Are you okay?'],['시간 될 때 밥 한번 먹자. 그냥 네 얘기 듣고 싶어.','Let\'s grab a meal sometime. I just want to hear how you\'re doing.'],['답장 안 해도 괜찮아. 내가 늘 여기 있다는 것만 알아줘.','No need to reply. Just know I\'m here.']],
+  no:[['"왜 그렇게 우울해 있어?"','"Why are you so down all the time?"','탓하는 것처럼 들릴 수 있어요','can sound like blame']]},
+ {k:['묻기','Ask'],s:['자살에 대한 생각을 직접 묻기','Ask directly about suicidal thoughts'],d:['돌려 말하지 말고 분명하게 물어보세요. 묻는 것이 위험을 높이지 않으며, 오히려 털어놓을 기회가 됩니다.','Ask clearly rather than hinting. Asking doesn\'t raise the risk; it gives them a chance to open up.'],
+  say:[['혹시 죽고 싶다는 생각까지 들 때가 있어?','Do you ever have thoughts of ending your life?'],['너무 힘들어서 다 끝내고 싶다는 생각을 한 적 있어?','Has it got so hard that you\'ve thought about ending it all?']],
+  no:[['"설마 이상한 생각 하는 건 아니지?"','"You\'re not thinking anything stupid, are you?"','"아니"라는 답을 유도해요','pushes them to say no'],['다음에 물어보자며 미루기','Putting it off for "a better time"','지금 묻는 것이 좋아요','now is better']]},
+ {k:['듣기','Listen'],s:['판단하지 않고 끝까지 들어 주기','Listen without judging'],d:['해결하려 하기보다 이야기를 들어 주세요. 침묵이 있어도 괜찮습니다.','Listen more than you try to fix. Silence is okay.'],
+  say:[['말해 줘서 정말 고마워. 쉽지 않았을 텐데.','Thank you for telling me. That can\'t have been easy.'],['그런 마음이 들 만큼 힘들었구나. 더 얘기해 줄래?','It\'s been hard enough to feel that way. Can you tell me more?'],['네가 어떤 마음이든, 나는 네 편이야.','Whatever you\'re feeling, I\'m on your side.']],
+  no:[['"다들 힘들어, 너만 그런 거 아니야"','"Everyone has it hard, it\'s not just you"','힘듦을 작게 만들어요','minimises their pain'],['"가족 생각해야지"','"Think about your family"','죄책감을 줘요','causes guilt'],['곧바로 충고나 해결책 내놓기','Jumping straight to advice','먼저 들어 주세요','listen first']]},
+ {k:['연결하기','Connect'],s:['전문가의 도움과 이어 주기','Connect them to professional help'],d:['혼자 해결하지 않아도 됩니다. 함께 전화하거나 상담 기관에 같이 가 주세요.','You don\'t have to solve this alone. Call together, or go with them to a counsellor.'],
+  say:[['지금 같이 109에 전화해 볼까? 내가 옆에 있을게.','Shall we call 109 together right now? I\'ll be right here.'],['전화가 부담되면 마들랜으로 문자 상담부터 해 보자.','If calling feels like too much, let\'s start with a text chat on Madeullaen.'],['상담 받으러 갈 때 같이 가 줄게.','I\'ll go with you to the appointment.']],
+  no:[['"비밀로 해 줄게"라고 약속하기','Promising to keep it secret','생명이 걸린 일은 함께 알려야 해요','safety comes before secrecy'],['번호만 알려 주고 끝내기','Just giving a number and leaving it there','연결될 때까지 함께해요','stay until they\'re connected']]},
+ {k:['곁에 있기','Stay close'],s:['그 뒤에도 꾸준히 연락하기','Keep checking in afterwards'],d:['한 번의 대화로 끝나지 않습니다. 짧은 안부가 큰 힘이 됩니다.','One conversation isn\'t the end. Short check-ins mean a lot.'],
+  say:[['오늘은 좀 어땠어? 그냥 생각나서.','How was today? You were on my mind.'],['상담은 어땠어? 말하고 싶으면 언제든지.','How did the counselling go? Tell me whenever you like.'],['이번 주말에 산책 갈래?','Want to go for a walk this weekend?']],
+  no:[['좋아 보이니 이제 괜찮다고 여기기','Assuming they\'re fine because they seem better','계속 안부를 물어요','keep checking in']]}];
+let L='ko',cur=0;
+try{const l=localStorage.getItem('crisis-lang');if(l==='en'||l==='ko')L=l}catch(e){}
+const t=a=>L==='ko'?a[0]:a[1];
+function render(){
+ const tb=$('tabs');tb.innerHTML='';
+ STEPS.forEach((s,i)=>{const b=document.createElement('button');b.className='tab';b.type='button';b.role='tab';b.id='tab'+i;b.setAttribute('aria-selected',i===cur);b.setAttribute('aria-controls','card');b.tabIndex=i===cur?0:-1;
+  const n=document.createElement('b');n.textContent=i+1;const sp=document.createElement('span');sp.textContent=t(s.k);const sm=document.createElement('small');sm.textContent=t(s.s);sp.append(sm);b.append(n,sp);
+  b.addEventListener('click',()=>{cur=i;render();$('tab'+i).focus()});tb.append(b)});
+ const s=STEPS[cur],c=$('card');c.innerHTML='';c.setAttribute('aria-labelledby','tab'+cur);
+ const h=document.createElement('h3');h.textContent=`${cur+1}. ${t(s.k)}`;const p=document.createElement('p');p.textContent=t(s.d);
+ const ul=document.createElement('ul');ul.className='say';
+ s.say.forEach(x=>{const li=document.createElement('li');const q=document.createElement('span');q.textContent=t(x);const bt=document.createElement('button');bt.type='button';bt.textContent=L==='ko'?'복사':'Copy';
+  bt.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(t(x));$('toast').textContent=L==='ko'?'복사했어요. 메신저에 붙여 넣으세요.':'Copied. Paste it into your messenger.'}catch(e){$('toast').textContent=L==='ko'?'복사할 수 없어요. 문장을 길게 눌러 복사하세요.':'Copy not available; press and hold the text instead.'}});
+  li.append(q,bt);ul.append(li)});
+ const av=document.createElement('div');av.className='avoid';const ah=document.createElement('h4');ah.textContent=L==='ko'?'피하면 좋은 말':'Better to avoid';const al=document.createElement('ul');
+ s.no.forEach(x=>{const li=document.createElement('li');li.textContent=(L==='ko'?x[0]:x[1])+' ';const i=document.createElement('i');i.textContent='· '+(L==='ko'?x[2]:x[3]);li.append(i);al.append(li)});
+ av.append(ah,al);c.append(h,p,ul,av);
+}
+$('tabs').addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowDown'){cur=(cur+1)%STEPS.length}else if(e.key==='ArrowLeft'||e.key==='ArrowUp'){cur=(cur+STEPS.length-1)%STEPS.length}else return;e.preventDefault();render();$('tab'+cur).focus()});
+function labels(){document.documentElement.dataset.l=L;document.documentElement.lang=L;$('lk').setAttribute('aria-pressed',L==='ko');$('le').setAttribute('aria-pressed',L==='en');document.title=L==='ko'?'힘든 친구 곁에 있는 법':'Helping a Friend in Crisis'}
+const setL=l=>{L=l;try{localStorage.setItem('crisis-lang',l)}catch(e){}labels();render();$('toast').textContent=''};
+$('lk').addEventListener('click',()=>setL('ko'));$('le').addEventListener('click',()=>setL('en'));
+labels();render();
+}
+</script>
+</body>
+</html>

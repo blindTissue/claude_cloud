@@ -9,6 +9,7 @@ Free, bilingual (Korean/English), single-file public-interest tools for people i
 | 내 월급 체불 계산기 · Unpaid Wage Check | [`wage-check/`](wage-check/index.html) | [open](https://claude.ai/artifact/TWCcVUYLWHL27SA75sMZno) |
 | 겨울 난방비 지원 찾기 · Winter Heating Help | [`energy-voucher/`](energy-voucher/index.html) | [open](https://claude.ai/artifact/TCcKAH21qVx22Dw5CyR9Ff) |
 | 출산 지원금 계산기 · Baby Benefits Calculator | [`baby-benefits/`](baby-benefits/index.html) | [open](https://claude.ai/artifact/ERn34XZVG45pU13QsMkMG6) |
+| 힘든 친구 곁에 있는 법 · Helping a Friend in Crisis | [`crisis-help/`](crisis-help/index.html) | [open](https://claude.ai/artifact/KabZzra7uaGiQWEme8QHti) |
 
 ## 전세 안전 진단 · Jeonse Safety Check — [`jeonse-check/`](jeonse-check/index.html)
 
@@ -65,3 +66,13 @@ A month-by-month chart, styled like a baby handbook's growth chart, of the cash 
 - Totals for the first 2 years and for the child allowance over 9 years; notes on the daycare offset and regional top-ups
 - A "day N since birth" reminder to apply within 60 days, and the One-Stop Service checklist
 - A clearly labelled section on the **2027 overhaul** passed in the 2 Dec 2026 budget: ₩200k/month basic child allowance and a lump-sum baby welcome payment of ₩10M/12M/15M. It still needs a law amendment, so amounts are shown as planned, not calculated
+
+## 힘든 친구 곁에 있는 법 · Helping a Friend in Crisis — [`crisis-help/`](crisis-help/index.html)
+
+A calm, step-by-step guide for someone worried about a friend or family member. It's built on the four steps of Korea's "See, Listen, Speak" (보고 듣고 말하기) gatekeeper training (notice, ask, listen, connect), plus a fifth: stay close.
+
+- For each step: words to say, which you can copy straight into KakaoTalk, and phrases to avoid, with the reason
+- Changes worth noticing, framed so people reach out early; reassures that asking directly does not put the idea in someone's head
+- Where to connect them: 109 (24 h), 마들랜 text/KakaoTalk counselling (24 h), 1577-0199, 1388; what to do if 109 doesn't connect; 119/112 for immediate danger
+- Guidance on secrecy requests and on looking after yourself
+- Written to safe-messaging guidelines: no methods, no sensational statistics, no risk "scores", and help shown from the very first line
