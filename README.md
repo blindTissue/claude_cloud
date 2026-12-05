@@ -1,5 +1,23 @@
 # claude_cloud
 
+## kbenefits — Korean welfare rules as code
+
+**[`kbenefits/`](kbenefits/)** is an open-source Python library that encodes the 2026 rules of
+16 Korean benefits and tax credits: basic livelihood security (livelihood, medical, housing,
+education, near-poor), Basic Pension, Disability Pension, single-parent allowance, parent
+benefit, child allowance, first-meeting voucher, EITC, child tax credit, energy voucher, youth
+rent support and the youth jeonse loan. It computes 소득인정액 and the interactions between
+programmes, shows every check and the source of every parameter, and has 39 hand-checked tests.
+See [`kbenefits/README.md`](kbenefits/README.md).
+
+**[`benefits-calculator/`](benefits-calculator/)** — 놓친 복지 계산기 · Missed benefits
+calculator ([open](https://claude.ai/artifact/9JwyAKP8KCzWVMciVcQgcV)) runs that library
+unchanged in the browser with Pyodide. Enter a household; it shows what you may be missing per
+year, line by line with the working. Rebuild its `py.json` after changing the library:
+`python3 benefits-calculator/build.py`.
+
+## Single-page tools
+
 Free, bilingual (Korean/English), single-file public-interest tools for people in South Korea. Each one works offline and sends no data anywhere.
 
 | Tool | Folder | Live page |

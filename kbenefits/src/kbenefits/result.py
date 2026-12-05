@@ -63,6 +63,7 @@ class Result:
             "annual": self.annual,
             "once": self.once,
             "loan_limit": self.loan_limit,
+            "yearly": self.yearly_value,
             "checks": [{"ko": c.label_ko, "en": c.label_en, "passed": c.passed} for c in self.checks],
             "notes": {"ko": self.notes_ko, "en": self.notes_en},
             "apply": {"ko": self.apply_ko, "en": self.apply_en},
