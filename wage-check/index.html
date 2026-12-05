@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ko" data-l="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 월급 체불 계산기</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE work, a money tool for workers who may be underpaid; plain, exact, on their side
+   IDEA a pay slip (급여명세서): what the law says you were owed, line by line, against what you got
+   PICTURE a live pay slip with each legal pay line, the amount received, and a red stamp with the unpaid total
+   COLOUR white, ledger blue #1d3fb8 for rules and headers, ink, stamp red #d1291f for money owed
+   TYPE Gothic A1 900 headings + Gothic A1 text
+   LAYOUT laptop: inputs left, pay slip right (sticky); phone: title, sticky owed bar, slip, inputs */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111317);--paper:light-dark(#f4f6fb,#191c22);--ink:light-dark(#141821,#eceef2);--mute:light-dark(#596070,#a3a9b5);--rule:light-dark(#d6dbe7,#30353f);--blu:light-dark(#1d3fb8,#91a9ff);--red:light-dark(#d1291f,#ff6a5f);--ok:light-dark(#1d3fb8,#91a9ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 "Gothic A1",system-ui,sans-serif;overflow-x:clip}
+html[data-l=ko] [lang=en],html[data-l=en] [lang=ko]{display:none}
+a{color:var(--blu)}
+h1,h2,h3{letter-spacing:-.02em;line-height:1.15;text-wrap:balance;margin:0;font-weight:900}
+h1{font-size:clamp(30px,4.4vw,48px)}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:12px}
+h3{font-size:18px;margin-bottom:6px}
+.band{padding-block:clamp(28px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:#1d3fb8;color:#fff;padding-bottom:28px}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:end;justify-content:space-between}
+header p{margin:10px 0 0;max-width:64ch;color:#dfe6ff}
+.lang{display:flex;border:1px solid rgba(255,255,255,.6);border-radius:999px;overflow:hidden}
+.lang button{background:none;border:0;color:#fff;font:inherit;padding:10px 18px;min-height:44px;cursor:pointer}
+.lang button[aria-pressed=true]{background:#fff;color:#1d3fb8;font-weight:700}
+.tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,48px);align-items:start}
+.panel{background:var(--paper);border:1px solid var(--rule);border-radius:6px;padding:clamp(16px,2vw,24px)}
+fieldset{border:0;margin:0 0 14px;padding:0}
+legend{font-weight:700;margin-bottom:6px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+label.f{display:block;font-size:14px;color:var(--mute);margin-bottom:12px}
+label.f>span:first-child{display:block;margin-bottom:4px}
+input[type=number],select{width:100%;font:16px "Gothic A1",sans-serif;padding:10px 12px;min-height:44px;border:1px solid var(--rule);border-radius:4px;background:var(--bg);color:var(--ink)}
+.unit{position:relative;display:block}.unit input{padding-right:48px}.unit i{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-style:normal;color:var(--mute);font-size:14px}
+.hint{display:block;font-size:13px;color:var(--mute);margin-top:3px}
+.chk{display:grid;grid-template-columns:24px minmax(0,1fr);gap:10px;align-items:start;padding:8px 0;min-height:44px;cursor:pointer;font-size:15px}
+.chk input{width:20px;height:20px;margin:2px 0 0;accent-color:var(--blu)}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--blu);outline-offset:2px}
+.sample{font-size:13px;color:var(--mute);margin:0 0 14px}
+.res{position:sticky;top:16px}
+.slip{background:var(--bg);border:2px solid var(--ink);padding:clamp(16px,2vw,24px);position:relative}
+.slip h2{font-size:22px;border-bottom:3px double var(--ink);padding-bottom:8px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.slip h2 small{font-size:14px;font-weight:500;color:var(--mute)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td{padding:8px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;padding-left:12px;font-weight:700}
+td small{display:block;color:var(--mute);font-size:13px}
+tr.tot td{border-top:2px solid var(--ink);border-bottom:0;font-weight:900;font-size:17px}
+tr.paid td{color:var(--mute)}
+.owed{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:center;margin-top:14px}
+.owed small{color:var(--mute);font-size:13px;display:block}
+.big{font:900 clamp(30px,3.6vw,44px)/1.05 "Gothic A1",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+.stamp{width:96px;height:96px;border:4px solid currentColor;border-radius:50%;display:grid;place-items:center;text-align:center;font-weight:900;font-size:18px;line-height:1.1;transform:rotate(-10deg);box-shadow:inset 0 0 0 3px var(--bg),inset 0 0 0 5px currentColor}
+.r{color:var(--red)}.b{color:var(--ok)}
+.notes{margin:12px 0 0;padding-left:18px;font-size:14px}
+.notes li{margin-bottom:4px}
+.alt{background:var(--paper);border-block:1px solid var(--rule)}
+.steps{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,17em),1fr));gap:18px 28px}
+.steps li{counter-increment:s;border-top:4px solid var(--ink);padding-top:10px}
+.steps li::before{content:counter(s);font-weight:900;font-size:28px;color:var(--blu);display:block;line-height:1}
+.steps p{margin:4px 0 0;font-size:15px}
+.calls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:14px;margin-top:22px}
+.call{background:var(--bg);border:1px solid var(--rule);border-radius:6px;padding:14px 16px}
+.call strong{display:block;font-size:30px;font-weight:900;color:var(--blu);line-height:1.1;white-space:nowrap}
+.call span{font-size:14px;color:var(--mute)}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18em),1fr));gap:16px 28px}
+.facts section{border-left:4px solid var(--blu);padding-left:14px}
+.facts p{margin:0;font-size:15px}
+footer{font-size:13px;color:var(--mute)}
+footer ul{padding-left:18px}
+.btn{font:inherit;font-size:14px;min-height:44px;padding:8px 16px;border:1px solid var(--rule);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer}
+.mbar{display:none}
+@media(max-width:860px){.tool{grid-template-columns:minmax(0,1fr)}.res{position:static;order:-1}}
+@media(max-width:600px){.row{grid-template-columns:minmax(0,1fr)}.stamp{width:78px;height:78px;font-size:15px}
+.mbar{display:flex;position:sticky;top:0;z-index:5;gap:10px;justify-content:space-between;padding:10px 16px;background:var(--bg);border-bottom:1px solid var(--rule);font-weight:700}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+  <div>
+    <h1><span lang="ko">나는 받을 돈을 다 받고 있을까?</span><span lang="en">Are you being paid what you're owed?</span></h1>
+    <p><span lang="ko">시급과 근무시간을 넣으면 최저임금, 주휴수당, 가산수당을 반영해 법적으로 받아야 할 월급과 못 받은 금액을 계산합니다. 아르바이트, 외국인 노동자, 5인 미만 사업장 모두 해당됩니다.</span><span lang="en">Enter your hourly pay and hours. This works out what the law says you should get each month (minimum wage, weekly holiday pay and overtime premiums) and how much you're missing. It covers part-timers, migrant workers and workplaces with fewer than 5 employees.</span></p>
+  </div>
+  <div class="lang" role="group" aria-label="Language"><button id="lk" aria-pressed="true">한국어</button><button id="le" aria-pressed="false">English</button></div>
+</div></header>
+<div class="mbar" id="mbar"></div>
+
+<main class="band"><div class="wrap tool">
+  <form class="panel" id="f" autocomplete="off">
+    <p class="sample"><span lang="ko">예시: 편의점 아르바이트, 주 4일 하루 5시간, 시급 10,000원, 한 달 80만 원 수령. 직접 바꿔 보세요.</span><span lang="en">Example: convenience-store job, 4 days × 5 hours a week, ₩10,000 an hour, ₩800,000 received a month. Change it to your own.</span></p>
+    <fieldset><legend><span lang="ko">기준</span><span lang="en">Basis</span></legend>
+      <div class="row">
+        <label class="f"><span><span lang="ko">적용 연도</span><span lang="en">Year</span></span><select id="year"><option value="2026">2026 · 10,320</option><option value="2027">2027 · 10,700</option></select></label>
+        <label class="f"><span><span lang="ko">사업장 상시 근로자 수</span><span lang="en">Employees at the workplace</span></span><select id="five"><option value="0">5인 미만 / under 5</option><option value="1">5인 이상 / 5 or more</option></select></label>
+      </div>
+    </fieldset>
+    <fieldset><legend><span lang="ko">내 근무</span><span lang="en">Your work</span></legend>
+      <div class="row">
+        <label class="f"><span><span lang="ko">실제로 받는 시급</span><span lang="en">Hourly pay you get</span></span><span class="unit"><input type="number" id="wage" min="0" step="10"><i>원</i></span></label>
+        <label class="f"><span><span lang="ko">계약상 주당 근무시간</span><span lang="en">Contracted hours a week</span></span><span class="unit"><input type="number" id="hours" min="0" max="68" step="0.5"><i lang="ko">시간</i><i lang="en">h</i></span><span class="hint"><span lang="ko">휴게시간 제외</span><span lang="en">Excluding breaks</span></span></label>
+      </div>
+      <div class="row">
+        <label class="f"><span><span lang="ko">주당 연장근로 (40시간 초과)</span><span lang="en">Overtime a week (over 40 h)</span></span><span class="unit"><input type="number" id="ot" min="0" max="12" step="0.5"><i lang="ko">시간</i><i lang="en">h</i></span></label>
+        <label class="f"><span><span lang="ko">주당 야간근로 (22시~06시)</span><span lang="en">Night hours a week (10pm–6am)</span></span><span class="unit"><input type="number" id="night" min="0" step="0.5"><i lang="ko">시간</i><i lang="en">h</i></span></label>
+      </div>
+      <label class="chk"><input type="checkbox" id="att"><span><span lang="ko">정해진 근무일에 결근 없이 일했다 (지각·조퇴는 결근 아님)</span><span lang="en">I worked every scheduled day (lateness or leaving early isn't an absence)</span></span></label>
+      <label class="chk"><input type="checkbox" id="prob"><span><span lang="ko">1년 이상 계약의 수습 3개월 이내 (단순노무직 제외)</span><span lang="en">In the first 3 months of probation on a contract of 1 year or more (not simple manual jobs)</span></span></label>
+    </fieldset>
+    <fieldset><legend><span lang="ko">실제로 받은 돈</span><span lang="en">What you actually got</span></legend>
+      <div class="row">
+        <label class="f"><span><span lang="ko">한 달 실수령 전 금액 (세전)</span><span lang="en">Monthly pay received (before tax)</span></span><span class="unit"><input type="number" id="paid" min="0" step="1000"><i>원</i></span></label>
+        <label class="f"><span><span lang="ko">이렇게 일한 기간</span><span lang="en">Months worked like this</span></span><span class="unit"><input type="number" id="months" min="1" max="120" step="1"><i lang="ko">개월</i><i lang="en">mo</i></span><span class="hint"><span lang="ko">임금 청구는 3년까지</span><span lang="en">Wage claims go back 3 years</span></span></label>
+      </div>
+    </fieldset>
+    <button type="button" class="btn" id="reset"><span lang="ko">예시로 되돌리기</span><span lang="en">Reset to example</span></button>
+  </form>
+
+  <section class="res" aria-live="polite">
+    <div class="slip">
+      <h2><span><span lang="ko">법정 급여명세서</span><span lang="en">What the law says you're owed</span></span><small id="sub"></small></h2>
+      <table><tbody id="rows"></tbody></table>
+      <div class="owed"><div><small id="owl"></small><div class="big" id="owed"></div><div id="oweT" style="font-weight:700;margin-top:4px"></div></div><div class="stamp" id="stamp"></div></div>
+      <ul class="notes" id="notes"></ul>
+    </div>
+  </section>
+</div></main>
+
+<section class="band alt"><div class="wrap">
+  <h2><span lang="ko">못 받은 돈이 있다면, 이렇게 받으세요</span><span lang="en">If you're owed money, here's how to get it</span></h2>
+  <ol class="steps">
+    <li><h3><span lang="ko">증거 모으기</span><span lang="en">Collect evidence</span></h3><p><span lang="ko">근로계약서, 급여명세서, 통장 입금내역, 출퇴근 기록, 근무표 사진, 사장과의 문자·카톡. 계약서가 없어도 신고할 수 있습니다.</span><span lang="en">Contract, pay slips, bank deposits, clock-in records, photos of shift schedules, texts or KakaoTalk with the boss. You can report even without a written contract.</span></p></li>
+    <li><h3><span lang="ko">사장에게 요구하기</span><span lang="en">Ask the employer in writing</span></h3><p><span lang="ko">계산 결과를 문자로 보내 지급을 요청하세요. 이 기록도 증거가 됩니다. 퇴사 후에는 14일 안에 모든 임금을 지급해야 합니다.</span><span lang="en">Text the employer the calculation and ask for payment; the message is evidence too. After you leave, all wages are due within 14 days.</span></p></li>
+    <li><h3><span lang="ko">고용노동부에 진정</span><span lang="en">File a complaint with the labour ministry</span></h3><p><span lang="ko">노동포털(<a href="https://labor.moel.go.kr">labor.moel.go.kr</a>)에서 온라인으로, 또는 사업장 관할 지방고용노동청에 방문해 임금체불 진정을 넣으세요. 비용은 무료입니다.</span><span lang="en">File a wage-arrears complaint online at <a href="https://labor.moel.go.kr">labor.moel.go.kr</a> or in person at the regional labour office covering the workplace. It's free.</span></p></li>
+    <li><h3><span lang="ko">그래도 안 주면</span><span lang="en">If they still don't pay</span></h3><p><span lang="ko">체불이 확인되면 근로복지공단의 대지급금(국가가 먼저 지급)을 신청할 수 있고, 대한법률구조공단(132)에서 무료 소송 지원을 받을 수 있습니다.</span><span lang="en">Once arrears are confirmed you can apply to the Korea Workers' Compensation &amp; Welfare Service for substitute payment (the state pays first), and get free legal help with a lawsuit from Korea Legal Aid (132).</span></p></li>
+  </ol>
+  <div class="calls">
+    <div class="call"><strong>1350</strong><span lang="ko">고용노동부 고객상담센터</span><span lang="en">Ministry of Employment and Labor helpline</span></div>
+    <div class="call"><strong>1644-0644</strong><span lang="ko">외국인 노동자 모국어 상담 (국가별 내선)</span><span lang="en">Migrant worker help in your own language (press your country's extension)</span></div>
+    <div class="call"><strong>132</strong><span lang="ko">대한법률구조공단 무료 법률상담</span><span lang="en">Korea Legal Aid, free legal advice</span></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2><span lang="ko">많이 듣는 거짓말</span><span lang="en">Things bosses say that aren't true</span></h2>
+  <div class="facts">
+    <section><h3><span lang="ko">"5인 미만이라 주휴수당 없어"</span><span lang="en">"Under 5 staff, so no weekly holiday pay"</span></h3><p><span lang="ko">틀렸습니다. 주휴수당과 최저임금은 5인 미만 사업장에도 적용됩니다. 5인 미만에서 빠지는 것은 연장·야간·휴일 가산수당 등 일부입니다.</span><span lang="en">False. Weekly holiday pay and the minimum wage apply to workplaces of any size. What small workplaces are exempt from is some premiums, such as overtime, night and holiday premiums.</span></p></section>
+    <section><h3><span lang="ko">"외국인은 최저임금 안 줘도 돼"</span><span lang="en">"Foreigners don't get the minimum wage"</span></h3><p><span lang="ko">틀렸습니다. 최저임금법과 근로기준법은 국적과 관계없이 한국에서 일하는 모든 노동자에게 적용됩니다.</span><span lang="en">False. The Minimum Wage Act and Labour Standards Act cover everyone working in Korea, whatever their nationality.</span></p></section>
+    <section><h3><span lang="ko">"알바는 퇴직금 없어"</span><span lang="en">"Part-timers don't get severance"</span></h3><p><span lang="ko">1년 이상, 주 15시간 이상 일했다면 아르바이트도 퇴직금을 받습니다.</span><span lang="en">If you worked 1 year or more at 15+ hours a week, you get severance pay, part-time or not.</span></p></section>
+    <section><h3><span lang="ko">"수습이니까 최저임금보다 적게"</span><span lang="en">"You're on probation, so less than minimum"</span></h3><p><span lang="ko">1년 이상 계약을 맺은 경우 처음 3개월만 90%까지 가능하며, 단순노무직은 감액할 수 없습니다.</span><span lang="en">Only for the first 3 months of a contract of 1 year or more, down to 90%, and never for simple manual jobs.</span></p></section>
+  </div>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <p><b><span lang="ko">이 계산기는 법률 자문이 아닙니다.</span><span lang="en">This calculator is not legal advice.</span></b> <span lang="ko">주 40시간+주휴 8시간이 월 209시간이 되는 고용노동부 환산 방식(약 4.35주)으로 계산한 추정치이며, 식대 등 최저임금 산입 범위, 교대제, 포괄임금 계약, 연차수당은 반영하지 않습니다. 정확한 판단은 1350 또는 노무사와 상담하세요. 입력한 정보는 어디에도 전송되지 않습니다.</span><span lang="en">Estimates use the labour ministry's monthly conversion, where 40 hours plus 8 holiday hours a week equals 209 hours a month (about 4.35 weeks). They leave out what counts toward the minimum wage (e.g. meal allowances), shift systems, all-inclusive pay contracts and annual-leave pay. For a firm answer, call 1350 or ask a labour attorney (노무사). Nothing you type leaves your browser.</span></p>
+  <ul>
+    <li><span lang="ko">최저임금: 2026년 시급 10,320원, 2027년 시급 10,700원 (최저임금위원회 2026.7 의결, 3.7% 인상). 월 209시간 기준 2027년 2,236,300원</span><span lang="en">Minimum wage: ₩10,320/h in 2026 and ₩10,700/h in 2027 (Minimum Wage Commission, July 2026, +3.7%); ₩2,236,300 a month at 209 hours in 2027</span></li>
+    <li><span lang="ko">주휴수당: 근로기준법 제55조. 1주 소정근로 15시간 이상 + 개근 시, (주 소정근로시간 ÷ 40) × 8 × 시급, 최대 8시간분</span><span lang="en">Weekly holiday pay: Labour Standards Act art. 55. At 15+ contracted hours a week with full attendance: (weekly hours ÷ 40) × 8 × hourly wage, up to 8 hours' pay</span></li>
+    <li><span lang="ko">가산수당 50% (연장·야간): 근로기준법 제56조, 상시 5인 이상 사업장. 임금채권 소멸시효 3년: 제49조. 퇴직 후 14일 내 지급: 제36조</span><span lang="en">50% premiums (overtime, night): art. 56, workplaces of 5 or more. 3-year limit on wage claims: art. 49. Payment within 14 days of leaving: art. 36</span></li>
+  </ul>
+  <button type="button" class="btn" id="copy"><span lang="ko">계산 결과 복사 (사장에게 보낼 문자)</span><span lang="en">Copy result (to text your employer)</span></button> <span id="copied" role="status"></span>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const MW={2026:10320,2027:10700},WK=209/48;
+const EX={year:'2026',five:'0',wage:10000,hours:20,ot:0,night:0,att:true,prob:false,paid:800000,months:6};
+let L='ko',S;
+try{S=JSON.parse(localStorage.getItem('wage-v1'))}catch(e){}
+if(!S||typeof S!=='object')S={...EX};
+try{const l=localStorage.getItem('wage-lang');if(l==='en'||l==='ko')L=l}catch(e){}
+const t=(k,e)=>L==='ko'?k:e;
+const won=v=>L==='ko'?Math.round(v).toLocaleString('ko')+'원':'₩'+Math.round(v).toLocaleString('en');
+const ids=['year','five','wage','hours','ot','night','paid','months'];
+function load(){ids.forEach(k=>$(k).value=S[k]);$('att').checked=!!S.att;$('prob').checked=!!S.prob}
+let msg='';
+function calc(){
+ const n=k=>Math.max(0,+$(k).value||0);
+ S={year:$('year').value,five:$('five').value,wage:n('wage'),hours:Math.min(68,n('hours')),ot:n('ot'),night:n('night'),att:$('att').checked,prob:$('prob').checked,paid:n('paid'),months:Math.max(1,Math.round(n('months'))||1)};
+ try{localStorage.setItem('wage-v1',JSON.stringify(S))}catch(e){}
+ const min=MW[S.year]*(S.prob?0.9:1),five=S.five==='1';
+ const w=Math.max(S.wage,min),under=S.wage<min;
+ const base=Math.min(S.hours,40),jhOk=S.hours>=15&&S.att,jhH=jhOk?Math.min(base,40)/40*8:0;
+ const otH=S.ot+Math.max(0,S.hours-40);
+ const L1=base*w*WK,L2=jhH*w*WK,L3=otH*w*(five?1.5:1)*WK,L4=five?S.night*w*0.5*WK:0;
+ const due=L1+L2+L3+L4,owed=Math.max(0,due-S.paid),mo=Math.min(S.months,36),total=owed*mo;
+ $('sub').textContent=t(`${S.year}년 · 시급 ${won(w)} 기준`,`${S.year} · at ${won(w)}/h`);
+ const R=[[t('기본급','Base pay'),t(`주 ${base}시간 × ${won(w)} × 월 환산`,`${base} h/wk × ${won(w)} × monthly factor`),L1],
+  [t('주휴수당','Weekly holiday pay'),jhOk?t(`주 ${Math.round(jhH*100)/100}시간분`,`${Math.round(jhH*100)/100} h/wk`):S.hours<15?t('주 15시간 미만이라 해당 없음','Not due: under 15 h/wk'):t('결근이 있어 해당 없음','Not due: missed a scheduled day'),L2]];
+ if(otH>0)R.push([t('연장근로','Overtime'),t(`주 ${otH}시간 × ${five?'1.5배':'1배 (5인 미만)'}`,`${otH} h/wk × ${five?'1.5':'1.0 (under 5 staff)'}`),L3]);
+ if(S.night>0)R.push([t('야간 가산','Night premium'),five?t(`주 ${S.night}시간 × 0.5배`,`${S.night} h/wk × 0.5`):t('5인 미만은 가산 없음','None under 5 staff'),L4]);
+ const tb=$('rows');tb.innerHTML='';
+ const add=(a,b,c,cls)=>{const tr=document.createElement('tr');if(cls)tr.className=cls;const d1=document.createElement('td');d1.textContent=a;if(b){const s=document.createElement('small');s.textContent=b;d1.append(s)}const d2=document.createElement('td');d2.className='n';d2.textContent=c;tr.append(d1,d2);tb.append(tr)};
+ R.forEach(r=>add(r[0],r[1],won(r[2])));
+ add(t('받아야 할 월급','Monthly pay due'),'',won(due),'tot');
+ add(t('실제로 받은 돈','Actually received'),'',won(S.paid),'paid');
+ $('owl').textContent=t('매달 못 받은 금액','Unpaid every month');
+ $('owed').textContent=won(owed);$('owed').className='big '+(owed>0?'r':'b');
+ $('oweT').textContent=owed>0?t(`${mo}개월이면 ${won(total)}`,`${won(total)} over ${mo} months`):t('법정 금액 이상을 받고 있습니다','You are getting at least the legal amount');
+ const st=$('stamp');st.className='stamp '+(owed>0?'r':'b');st.textContent=owed>0?t('체불','Unpaid'):t('정상','OK');
+ const N=[];
+ if(under)N.push(t(`시급 ${won(S.wage)}은 ${S.year}년 최저임금 ${won(min)}보다 낮아 불법입니다.`,`₩${S.wage.toLocaleString('en')}/h is below the ${S.year} minimum of ${won(min)}, which is illegal.`));
+ if(S.hours>=15&&!S.att)N.push(t('결근한 주에만 주휴수당이 빠집니다. 다른 주는 받아야 합니다.','Only weeks with an absence lose holiday pay; other weeks still count.'));
+ if(S.hours+S.ot>52)N.push(t('주 52시간(연장 12시간 포함)을 넘는 근무는 법 위반일 수 있습니다.','More than 52 hours a week (incl. 12 h overtime) may break the law.'));
+ if(S.months>36)N.push(t('3년이 지난 임금은 청구권이 소멸될 수 있어 36개월까지만 합산했습니다.','Wages older than 3 years may be time-barred, so only 36 months are counted.'));
+ if(!five&&(otH>0||S.night>0))N.push(t('5인 이상 사업장이라면 연장·야간에 50%가 더 붙습니다.','At a workplace of 5 or more, overtime and night hours earn 50% extra.'));
+ if(S.prob)N.push(t('수습 감액은 1년 이상 계약, 처음 3개월, 단순노무직 제외일 때만 가능합니다.','Probation cuts only apply on 1-year+ contracts, for 3 months, and never to simple manual jobs.'));
+ $('notes').innerHTML='';N.forEach(x=>{const li=document.createElement('li');li.textContent=x;$('notes').append(li)});
+ const mb=$('mbar');mb.innerHTML='';const a=document.createElement('span');a.textContent=t('매달 못 받은 금액','Unpaid / month');const b=document.createElement('span');b.className=owed>0?'r':'b';b.textContent=won(owed);mb.append(a,b);
+ msg=t(`사장님, ${S.year}년 최저임금(${won(MW[S.year])})과 주휴수당 기준으로 계산하면 제 월급은 ${won(due)}인데 ${won(S.paid)}을 받았습니다. 매달 ${won(owed)}, ${mo}개월간 ${won(total)}이 부족합니다. 지급 부탁드립니다.`,
+  `Hello, based on the ${S.year} minimum wage (${won(MW[S.year])}/h) and weekly holiday pay, my monthly pay should be ${won(due)}, but I received ${won(S.paid)}. I am short ${won(owed)} a month, ${won(total)} over ${mo} months. Please pay the difference.`);
+}
+function labels(){document.documentElement.dataset.l=L;document.documentElement.lang=L;$('lk').setAttribute('aria-pressed',L==='ko');$('le').setAttribute('aria-pressed',L==='en');document.title=t('내 월급 체불 계산기','Unpaid Wage Check')}
+$('f').addEventListener('input',calc);$('f').addEventListener('change',calc);
+$('reset').addEventListener('click',()=>{S={...EX};load();calc()});
+const setL=l=>{L=l;try{localStorage.setItem('wage-lang',l)}catch(e){}labels();calc()};
+$('lk').addEventListener('click',()=>setL('ko'));$('le').addEventListener('click',()=>setL('en'));
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(msg);$('copied').textContent=t('복사됨','Copied')}catch(e){$('copied').textContent=t('복사할 수 없습니다','Copy not available')}});
+load();labels();calc();
+}
+</script>
+</body>
+</html>

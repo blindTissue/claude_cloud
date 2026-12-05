@@ -6,6 +6,7 @@ Free, bilingual (Korean/English), single-file public-interest tools for people i
 |---|---|---|
 | 전세 안전 진단 · Jeonse Safety Check | [`jeonse-check/`](jeonse-check/index.html) | [open](https://claude.ai/artifact/5ivowv9Q33z2Uvrfu3d3LE) |
 | 보이스피싱 판별기 · Phone Scam Check | [`phishing-check/`](phishing-check/index.html) | [open](https://claude.ai/artifact/JUcoMByze1bgTXdjNBd9eg) |
+| 내 월급 체불 계산기 · Unpaid Wage Check | [`wage-check/`](wage-check/index.html) | [open](https://claude.ai/artifact/TWCcVUYLWHL27SA75sMZno) |
 
 ## 전세 안전 진단 · Jeonse Safety Check — [`jeonse-check/`](jeonse-check/index.html)
 
@@ -32,3 +33,14 @@ Voice-phishing losses in Korea hit a record of about ₩1.26 trillion in 2025 (N
 - Key numbers: 112 (police and payment freeze), 1332 (FSS), 118 (KISA)
 - Prevention: family code word, blocking phones opened in your name, bank safety settings
 - A copy-ready warning message to send to parents in a family chat
+
+## 내 월급 체불 계산기 · Unpaid Wage Check — [`wage-check/`](wage-check/index.html)
+
+A pay-slip calculator for part-timers, migrant workers and anyone at a small workplace. It shows what the law says you should be paid each month and how much you're missing.
+
+- Minimum wage for 2026 (₩10,320/h) and 2027 (₩10,700/h), weekly holiday pay (15+ contracted hours a week with full attendance), and overtime and night premiums (5+ employees only)
+- Months converted on the ministry's 209-hour basis; unpaid total over up to 36 months (the 3-year claim limit)
+- Busts common myths: "under 5 staff means no holiday pay", "foreigners don't get the minimum wage", "part-timers get no severance", "probation means below minimum"
+- How to recover wages: evidence, a written demand, a labour-ministry complaint (labor.moel.go.kr), substitute payment, free legal aid
+- Numbers: 1350 (labour ministry), 1644-0644 (migrant workers, own language), 132 (Legal Aid)
+- One-tap copy of a polite demand message to send the employer
